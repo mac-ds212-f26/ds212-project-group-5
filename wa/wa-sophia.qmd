@@ -1,5 +1,38 @@
 ---
-title: "Member 3 First Name & Last Name Initial"
+title: "Sophia S."
 ---
 
-Work area to try code
+## Cleaning Ordway Data
+
+```{r}
+# load libraries
+library(tidyverse)
+library(janitor)
+```
+
+```{r}
+# read in data
+ordway_2013 <- read_csv("../data/raw/OrdwayWeatherandWaterData2013.csv")
+```
+
+```{r}
+# remove extra header row, make the names tidy, and keep only the water station variables
+ordway_water <- ordway_2013 |> 
+  row_to_names(row_number = 1) |> 
+  clean_names(replace = c(janitor:::mu_to_u, "%" = "pct")) |> 
+  select("date_time", "temp_f", "sp_cond_m_s_cm", "p_h", "turb_ntu", "odo_sat_pct", "odo_mg_l", "par_umol_s_m2_2", "level_m") |> 
+  rename(ph = p_h, par_umol_s_m2 = par_umol_s_m2_2) # manually rename
+```
+
+```{r}
+# convert date_time to a date time type of variable and convert rest of variables to numeric
+ordway_water <- ordway_water |> 
+  mutate(date_time = mdy_hm(date_time)) |> 
+  mutate(across(temp_f:level_m, as.numeric))
+```
+
+```{r}
+# save to processed data folder
+write_csv(ordway_water, "../data/processed/ordway_2013_water.csv")
+```
+
