@@ -48,22 +48,3 @@ There is no missing date-related data. Over half of the observations have missin
 # investigate missing variables (plot counts)
 # plots number of observations by year, by month, by am and pm
 ```
-
-```{r}
-ordway_2013 <- read_csv("../data/raw/OrdwayWeatherandWaterData2013.csv")
-```
-
-```{r}
-ordway_water <- ordway_2013 |> 
-  row_to_names(row_number = 1) |> 
-  clean_names() |> 
-  select("date_time", "temp_f", "sp_cond_m_s_cm", "p_h", "turb_ntu", "odo_sat_percent", "odo_mg_l", "par_mmol_s_m2_2", "level_m") |> 
-  rename(ph = p_h)
-
-```
-
-```{r}
-ordway_water |> 
-  mutate(date_time = ymd_hm(date_time))
-```
-
