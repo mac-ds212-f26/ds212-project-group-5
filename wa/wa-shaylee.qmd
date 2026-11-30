@@ -1,5 +1,38 @@
 ---
-title: "Member 2 First Name & Last Name Initial"
+title: "Member 2 Shaylee O"
 ---
 
-Work area to try code
+```{r}
+library(tidyverse)
+library(ggplot2)
+
+```
+
+```{r}
+water <- read.csv('/Users/shayleeogrady/Documents/macalester/fall 2026/data sci/ds212-project-group-5/data/processed/ordway_2013_water.csv')
+```
+
+> converting water's date_time variable into date variable
+
+```{r}
+water <- water |> 
+  mutate(date_time = mdy_hm(date_time))
+```
+
+```{r}
+dim(water)
+head(water)
+```
+
+```{r}
+weather <- read.csv('/Users/shayleeogrady/Documents/macalester/fall 2026/data sci/ds212-project-group-5/data/processed/weather.csv')
+```
+
+```{r}
+dim(weather)
+head(weather)
+```
+
+> The question that I'm exploring is:
+>
+> ***How does air temperature relate to water temperature in Minnesota in 2013?***
