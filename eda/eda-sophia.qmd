@@ -48,3 +48,85 @@ There is no missing date-related data. Over half of the observations have missin
 # investigate missing variables (plot counts)
 # plots number of observations by year, by month, by am and pm
 ```
+
+
+
+## Re-doing EDA for Ordway Water Dataset
+
+```{r load-libraries}
+library(tidyverse)
+```
+
+
+```{r read-data}
+water <- read_csv("../data/processed/ordway_2013_water.csv")
+```
+
+```{r eda-cleaning}
+# convert date_time to date variable
+water <- water |> 
+  mutate(date_time = mdy_hm(date_time))
+
+# create month, day, and hour variables to better explore the data
+water_eda <- water |> 
+  mutate(month = month(date_time, label = TRUE),
+         day = as_factor(day(date_time)),
+         hour = as_factor(hour(date_time)))
+```
+
+```{r summary-stats}
+# get dimensions of dataset
+dim(water_eda)
+
+# get summaries for numerical variables (ignore non-numerical variables)
+summary(water_eda)
+```
+There are 17,520 observations. That's a lot! But it makes sense because measurements are taken every half hour of every day of the year. With the date_time variable broken out into individual parts, there's a total of 12 variables.
+
+There's a considerable amount of NA observations for the numerical variables, except for par_umol_s_m2, which is photosynthetically active radiation, essentially the density of photons (the instrument measures photosynthetically active wavelengths).
+
+```{r}
+# get NA counts by month to see if there's any patterns
+water_eda |> 
+  group_by(month) |> 
+  summarize(across(everything(), ~sum(is.na(.))))
+```
+
+The NA counts for temp_f through odo_mg_l are all the same value and are all very large, which makes me suspect that they are entirely missing for some months. Since I am focusing on oxygen saturation and dissolved oxygen for my portion of our data story, I will look more closely at odo_sat_pct (percent saturation of dissolved oxygen) and odo_mg_l (an absolute measure of dissolved oxygen, in mg/l). Since they are proxies for each other, I will choose to use odo_sat_pct.
+
+```{r}
+# look at proportion of NAs by month for odo_sat_pct - table
+water_eda |> 
+  group_by(month) |> 
+  summarize(prop_na = mean(is.na(odo_sat_pct)))
+
+# graph the above table
+water_eda |> 
+  group_by(month) |> 
+  summarize(prop_na = mean(is.na(odo_mg_l))) |> 
+  ggplot(aes(x = month, y = prop_na)) +
+  geom_col() +
+  labs(x = "Month",
+       y = "Proportion NA",
+       title = "Oxygen Saturation: Proportion of Observations Marked as NA", 
+       subtitle = "Second half of year high in NAs; some months entirely missing") +
+  theme_minimal()
+```
+
+Based off of this, it would make sense to direct my analysis for the first half of the year. I think there's still a lot to explore just within the first half of the year, such as how ODO saturation varies with month and time of day. There is also a lot of seasonal change within those months to consider.
+
+```{r}
+# look at odo sat by month
+water_eda |> 
+  filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
+  ggplot(aes(y = odo_sat_pct, x = month)) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(x = "Month",
+       y = "Optical Dissolved Oxygen Saturation (%)",
+       title = "Optical Dissolved Oxygen Saturation by Month")
+```
+
+The median ODO saturation is decreases between January and March, and then increases again throughout April and May. The median ODO saturation appears to be similar for January and April, with June having the highest median ODO saturation, and March having the lowest. Based off of the graph, June has the largest variation in ODO saturation, with March having the smallest variation.
+
+At first, it seems counter intuitive that the saturation values can be greater than 100%. However, [this article](https://cdn.ioos.noaa.gov/media/2017/12/super_saturation.pdf) explains that values over 100% are often caused by photosynthesis nearby, and it isn't necessarily instrument or measurement error.
