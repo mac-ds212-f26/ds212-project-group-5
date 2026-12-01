@@ -5,11 +5,11 @@ title: "Member 2 Shaylee O"
 ```{r}
 library(tidyverse)
 library(ggplot2)
-
+library(lubridate)
 ```
 
 ```{r}
-water <- read.csv('/Users/shayleeogrady/Documents/macalester/fall 2026/data sci/ds212-project-group-5/data/processed/ordway_2013_water.csv')
+water <- read.csv('../data/processed/ordway_2013_water.csv')
 ```
 
 > converting water's date_time variable into date variable
@@ -25,7 +25,7 @@ head(water)
 ```
 
 ```{r}
-weather <- read.csv('/Users/shayleeogrady/Documents/macalester/fall 2026/data sci/ds212-project-group-5/data/processed/weather1.csv')
+weather <- read.csv('../data/processed/weather1.csv')
 ```
 
 ```{r}
@@ -48,3 +48,5 @@ weather|>
   select(average_temp, Date)|>
   arrange("Date")
 ```
+
+
