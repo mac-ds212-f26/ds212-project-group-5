@@ -25,7 +25,7 @@ head(water)
 ```
 
 ```{r}
-weather <- read.csv('/Users/shayleeogrady/Documents/macalester/fall 2026/data sci/ds212-project-group-5/data/processed/weather.csv')
+weather <- read.csv('/Users/shayleeogrady/Documents/macalester/fall 2026/data sci/ds212-project-group-5/data/processed/weather1.csv')
 ```
 
 ```{r}
@@ -36,3 +36,15 @@ head(weather)
 > The question that I'm exploring is:
 >
 > ***How does air temperature relate to water temperature in Minnesota in 2013?***
+
+```{r}
+water|>
+  select(temp_f,date_time)|>
+  arrange("date_time")
+```
+
+```{r}
+weather|>
+  select(average_temp, Date)|>
+  arrange("Date")
+```
