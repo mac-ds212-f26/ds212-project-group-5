@@ -37,16 +37,24 @@ head(weather)
 >
 > ***How does air temperature relate to water temperature in Minnesota in 2013?***
 
+
+```{r}
+weather <- read_csv('../data/processed/weather1.csv')
+
+weather <- weather |>
+  mutate(average_temp = (max_temp_f + min_temp_f) / 2)
+
+summary(weather$average_temp)   
+
+write_csv(weather, "weather1_fixed.csv")
+```
+
 ```{r}
 water|>
   select(temp_f,date_time)|>
   arrange("date_time")
 ```
 
-```{r}
-weather|>
-  select(average_temp, Date)|>
-  arrange("Date")
-```
+
 
 
