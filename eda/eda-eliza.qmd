@@ -6,37 +6,79 @@ title: "Eliza P"
 library(tidyverse)
 ```
 
-
-```{r}
-ordway_weather <- read.csv("../data/raw/OrdwayWeatherandWaterData2013.csv")
-```
-
-arsenal Package
-
-```{r}
-library(arsenal)
-```
-
-```{r}
-ordway_weather %>%
-  tableby( ~ ., data = .) %>%
-  summary()
-```
-
-DataExplorer Package
-
-```{r}
-library(DataExplorer)
-```
-
-```{r}
-introduce(ordway_weather)
-```
-
 gtsummary Package
 
 ```{r}
 library(gtsummary)
 ```
 
+```{r}
+water <- read.csv("../data/processed/ordway_2013_water.csv")
+```
 
+```{r}
+weather <- read.csv("../data/processed/weather1.csv")
+```
+
+How does rainfall impact water turbidity?
+
+```{r}
+library(dplyr)
+library(lubridate)
+```
+
+
+Merge all data from the same days to only have one entry for each variable.
+
+```{r}
+water <- water %>%
+  mutate(Date = as_date(mdy_hm(date_time))) %>%
+  group_by(Date) %>%
+  summarize(across(where(is.numeric), \(x) mean(x, na.rm = TRUE)),
+            .groups = "drop")
+```
+
+
+Merge datasets together
+
+```{r}
+weather <- weather %>%
+  mutate(Date = as.Date(Date))
+
+weather_water <- inner_join(weather, water, by = "Date")
+```
+
+
+Build a graph to show the relationship between precipitation and turbidity
+
+```{r}
+weather_water %>%
+  ggplot(aes(x = precip_in, y = turb_ntu)) +
+  geom_point() +
+  theme_minimal()
+```
+
+
+Graph without days with 0in precipitation but with outliers
+
+```{r}
+weather_water %>%
+  filter(precip_in != 0) %>%
+  ggplot(aes(x = precip_in, y = turb_ntu)) +
+  geom_point() +
+  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The impact precipitation has on turbidity") +
+  theme_minimal()
+```
+
+
+Graph without days with 0in precipitation but without outliers
+
+```{r}
+weather_water %>%
+  filter(precip_in != 0) %>%
+  ggplot(aes(x = precip_in, y = turb_ntu)) +
+  geom_point() +
+  coord_cartesian(xlim = c(0, 2), ylim = c(0, 40)) +
+  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The impact precipitation has on turbidity") +
+  theme_minimal()
+```
