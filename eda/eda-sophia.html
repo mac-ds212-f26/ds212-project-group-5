@@ -365,7 +365,7 @@ cookieconsent.run({
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../eda/eda-shaylee.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Member 2 Shaylee O’Grady</span></a>
+  <a href="../eda/eda-shaylee.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Shaylee O’Grady</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -401,12 +401,12 @@ cookieconsent.run({
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../wa/wa-shaylee.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Member 2 First Name &amp; Last Name Initial</span></a>
+  <a href="../wa/wa-shaylee.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Member 2 Shaylee O</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../wa/wa-sophia.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Member 3 First Name &amp; Last Name Initial</span></a>
+  <a href="../wa/wa-sophia.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sophia S.</span></a>
   </div>
 </li>
       </ul>
@@ -416,11 +416,17 @@ cookieconsent.run({
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#re-doing-eda-for-ordway-water-dataset" id="toc-re-doing-eda-for-ordway-water-dataset" class="nav-link active" data-scroll-target="#re-doing-eda-for-ordway-water-dataset">Re-doing EDA for Ordway Water Dataset</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content column-page-right" id="quarto-document-content">
+<main class="content column-body" id="quarto-document-content">
 
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../eda/eda-eliza.html">EDA</a></li><li class="breadcrumb-item"><a href="../eda/eda-sophia.html"><span class="chapter-title">Sophia S</span></a></li></ol></nav>
@@ -430,7 +436,7 @@ cookieconsent.run({
 
 
 
-<div class="quarto-title-meta column-page-right">
+<div class="quarto-title-meta column-body">
 
     
   
@@ -497,10 +503,159 @@ cookieconsent.run({
 <span id="cb6-2"><a href="#cb6-2"></a><span class="co"># plots number of observations by year, by month, by am and pm</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<section id="re-doing-eda-for-ordway-water-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="re-doing-eda-for-ordway-water-dataset">Re-doing EDA for Ordway Water Dataset</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/processed/ordway_2013_water.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1"></a><span class="co"># convert date_time to date variable</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb9-3"><a href="#cb9-3"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">mdy_hm</span>(date_time))</span>
+<span id="cb9-4"><a href="#cb9-4"></a></span>
+<span id="cb9-5"><a href="#cb9-5"></a><span class="co"># create month, day, and hour variables to better explore the data</span></span>
+<span id="cb9-6"><a href="#cb9-6"></a>water_eda <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb9-7"><a href="#cb9-7"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(date_time, <span class="at">label =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb9-8"><a href="#cb9-8"></a>         <span class="at">day =</span> <span class="fu">as_factor</span>(<span class="fu">day</span>(date_time)),</span>
+<span id="cb9-9"><a href="#cb9-9"></a>         <span class="at">hour =</span> <span class="fu">as_factor</span>(<span class="fu">hour</span>(date_time)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a><span class="co"># get dimensions of dataset</span></span>
+<span id="cb10-2"><a href="#cb10-2"></a><span class="fu">dim</span>(water_eda)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 17520    12</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1"></a><span class="co"># get summaries for numerical variables (ignore non-numerical variables)</span></span>
+<span id="cb12-2"><a href="#cb12-2"></a><span class="fu">summary</span>(water_eda)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>   date_time         temp_f      sp_cond_m_s_cm         ph       
+ Min.   :NA      Min.   :32.21   Min.   :0.3760   Min.   :7.550  
+ 1st Qu.:NA      1st Qu.:34.56   1st Qu.:0.4920   1st Qu.:7.970  
+ Median :NA      Median :43.34   Median :0.5630   Median :8.190  
+ Mean   :NaN     Mean   :50.55   Mean   :0.5764   Mean   :8.214  
+ 3rd Qu.:NA      3rd Qu.:65.79   3rd Qu.:0.6658   3rd Qu.:8.440  
+ Max.   :NA      Max.   :88.07   Max.   :0.8690   Max.   :9.220  
+ NA's   :17520   NA's   :3702    NA's   :3702     NA's   :3702   
+    turb_ntu       odo_sat_pct       odo_mg_l     par_umol_s_m2   
+ Min.   : -1.85   Min.   : 33.6   Min.   : 3.70   Min.   :  20.0  
+ 1st Qu.:  2.95   1st Qu.: 88.2   1st Qu.:10.28   1st Qu.:  33.0  
+ Median :  9.85   Median :101.1   Median :12.27   Median :  50.0  
+ Mean   : 12.11   Mean   :102.4   Mean   :12.14   Mean   : 295.5  
+ 3rd Qu.: 16.45   3rd Qu.:116.9   3rd Qu.:14.05   3rd Qu.: 429.0  
+ Max.   :202.40   Max.   :242.5   Max.   :20.86   Max.   :2123.0  
+ NA's   :6534     NA's   :5506    NA's   :5506    NA's   :608     
+    level_m           month         day          hour      
+ Min.   :0.6470   Jan    :    0   NA's:17520   NA's:17520  
+ 1st Qu.:0.7450   Feb    :    0                            
+ Median :0.7790   Mar    :    0                            
+ Mean   :0.8618   Apr    :    0                            
+ 3rd Qu.:0.8570   May    :    0                            
+ Max.   :2.0160   (Other):    0                            
+ NA's   :610      NA's   :17520                            </code></pre>
+</div>
+</div>
+<p>There are 17,520 observations. That’s a lot! But it makes sense because measurements are taken every half hour of every day of the year. With the date_time variable broken out into individual parts, there’s a total of 12 variables.</p>
+<p>There’s a considerable amount of NA observations for the numerical variables, except for par_umol_s_m2, which is photosynthetically active radiation, essentially the density of photons (the instrument measures photosynthetically active wavelengths).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1"></a><span class="co"># get NA counts by month to see if there's any patterns</span></span>
+<span id="cb14-2"><a href="#cb14-2"></a>water_eda <span class="sc">|&gt;</span> </span>
+<span id="cb14-3"><a href="#cb14-3"></a>  <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> </span>
+<span id="cb14-4"><a href="#cb14-4"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span><span class="fu">sum</span>(<span class="fu">is.na</span>(.))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 12
+  month date_time temp_f sp_cond_m_s_cm    ph turb_ntu odo_sat_pct odo_mg_l
+  &lt;ord&gt;     &lt;int&gt;  &lt;int&gt;          &lt;int&gt; &lt;int&gt;    &lt;int&gt;       &lt;int&gt;    &lt;int&gt;
+1 &lt;NA&gt;      17520   3702           3702  3702     6534        5506     5506
+# ℹ 4 more variables: par_umol_s_m2 &lt;int&gt;, level_m &lt;int&gt;, day &lt;int&gt;, hour &lt;int&gt;</code></pre>
+</div>
+</div>
+<p>The NA counts for temp_f through odo_mg_l are all the same value and are all very large, which makes me suspect that they are entirely missing for some months. Since I am focusing on oxygen saturation and dissolved oxygen for my portion of our data story, I will look more closely at odo_sat_pct (percent saturation of dissolved oxygen) and odo_mg_l (an absolute measure of dissolved oxygen, in mg/l). Since they are proxies for each other, I will choose to use odo_sat_pct.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1"></a><span class="co"># look at proportion of NAs by month for odo_sat_pct - table</span></span>
+<span id="cb16-2"><a href="#cb16-2"></a>water_eda <span class="sc">|&gt;</span> </span>
+<span id="cb16-3"><a href="#cb16-3"></a>  <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> </span>
+<span id="cb16-4"><a href="#cb16-4"></a>  <span class="fu">summarize</span>(<span class="at">prop_na =</span> <span class="fu">mean</span>(<span class="fu">is.na</span>(odo_sat_pct)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 2
+  month prop_na
+  &lt;ord&gt;   &lt;dbl&gt;
+1 &lt;NA&gt;    0.314</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1"></a><span class="co"># graph the above table</span></span>
+<span id="cb18-2"><a href="#cb18-2"></a>water_eda <span class="sc">|&gt;</span> </span>
+<span id="cb18-3"><a href="#cb18-3"></a>  <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> </span>
+<span id="cb18-4"><a href="#cb18-4"></a>  <span class="fu">summarize</span>(<span class="at">prop_na =</span> <span class="fu">mean</span>(<span class="fu">is.na</span>(odo_mg_l))) <span class="sc">|&gt;</span> </span>
+<span id="cb18-5"><a href="#cb18-5"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> month, <span class="at">y =</span> prop_na)) <span class="sc">+</span></span>
+<span id="cb18-6"><a href="#cb18-6"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb18-7"><a href="#cb18-7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Month"</span>,</span>
+<span id="cb18-8"><a href="#cb18-8"></a>       <span class="at">y =</span> <span class="st">"Proportion NA"</span>,</span>
+<span id="cb18-9"><a href="#cb18-9"></a>       <span class="at">title =</span> <span class="st">"Oxygen Saturation: Proportion of Observations Marked as NA"</span>, </span>
+<span id="cb18-10"><a href="#cb18-10"></a>       <span class="at">subtitle =</span> <span class="st">"Second half of year high in NAs; some months entirely missing"</span>) <span class="sc">+</span></span>
+<span id="cb18-11"><a href="#cb18-11"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="eda-sophia_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Based off of this, it would make sense to direct my analysis for the first half of the year. I think there’s still a lot to explore just within the first half of the year, such as how ODO saturation varies with month and time of day. There is also a lot of seasonal change within those months to consider.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1"></a><span class="co"># look at odo sat by month</span></span>
+<span id="cb19-2"><a href="#cb19-2"></a>water_eda <span class="sc">|&gt;</span> </span>
+<span id="cb19-3"><a href="#cb19-3"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb19-4"><a href="#cb19-4"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> odo_sat_pct, <span class="at">x =</span> month)) <span class="sc">+</span></span>
+<span id="cb19-5"><a href="#cb19-5"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb19-6"><a href="#cb19-6"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb19-7"><a href="#cb19-7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Month"</span>,</span>
+<span id="cb19-8"><a href="#cb19-8"></a>       <span class="at">y =</span> <span class="st">"Optical Dissolved Oxygen Saturation (%)"</span>,</span>
+<span id="cb19-9"><a href="#cb19-9"></a>       <span class="at">title =</span> <span class="st">"Optical Dissolved Oxygen Saturation by Month"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="eda-sophia_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The median ODO saturation is decreases between January and March, and then increases again throughout April and May. The median ODO saturation appears to be similar for January and April, with June having the highest median ODO saturation, and March having the lowest. Based off of the graph, June has the largest variation in ODO saturation, with March having the smallest variation.</p>
+<p>At first, it seems counter intuitive that the saturation values can be greater than 100%. However, <a href="https://cdn.ioos.noaa.gov/media/2017/12/super_saturation.pdf">this article</a> explains that values over 100% are often caused by photosynthesis nearby, and it isn’t necessarily instrument or measurement error.</p>
 
 
 <!-- -->
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -972,10 +1127,10 @@ cookieconsent.run({
     }
   });
   </script>
-<nav class="page-navigation column-page-right">
+<nav class="page-navigation column-body">
   <div class="nav-page nav-page-previous">
-      <a href="../eda/eda-shaylee.html" class="pagination-link" aria-label="Member 2 Shaylee O'Grady">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Member 2 Shaylee O’Grady</span></span>
+      <a href="../eda/eda-shaylee.html" class="pagination-link" aria-label="Shaylee O'Grady">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Shaylee O’Grady</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
@@ -984,56 +1139,139 @@ cookieconsent.run({
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1"></a><span class="co">---</span></span>
-<span id="cb7-2"><a href="#cb7-2"></a><span class="an">title:</span><span class="co"> "Sophia S"</span></span>
-<span id="cb7-3"><a href="#cb7-3"></a><span class="co">---</span></span>
-<span id="cb7-4"><a href="#cb7-4"></a></span>
-<span id="cb7-5"><a href="#cb7-5"></a><span class="in">```{r, eval = FALSE}</span></span>
-<span id="cb7-6"><a href="#cb7-6"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb7-7"><a href="#cb7-7"></a><span class="fu">library</span>(janitor)</span>
-<span id="cb7-8"><a href="#cb7-8"></a><span class="fu">library</span>(DataExplorer)</span>
-<span id="cb7-9"><a href="#cb7-9"></a><span class="in">```</span></span>
-<span id="cb7-10"><a href="#cb7-10"></a></span>
-<span id="cb7-11"><a href="#cb7-11"></a><span class="in">```{r, eval = FALSE}</span></span>
-<span id="cb7-12"><a href="#cb7-12"></a>ordway_all <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/raw/Ordway_weather_water_data_2009_2016.csv"</span>)</span>
-<span id="cb7-13"><a href="#cb7-13"></a><span class="in">```</span></span>
-<span id="cb7-14"><a href="#cb7-14"></a></span>
-<span id="cb7-15"><a href="#cb7-15"></a><span class="in">```{r, eval = FALSE}</span></span>
-<span id="cb7-16"><a href="#cb7-16"></a><span class="co"># preliminary cleaning</span></span>
-<span id="cb7-17"><a href="#cb7-17"></a>ordway_all <span class="ot">&lt;-</span> <span class="fu">clean_names</span>(ordway_all)</span>
-<span id="cb7-18"><a href="#cb7-18"></a></span>
-<span id="cb7-19"><a href="#cb7-19"></a>ordway_all <span class="ot">&lt;-</span> ordway_all <span class="sc">|&gt;</span></span>
-<span id="cb7-20"><a href="#cb7-20"></a>  <span class="fu">select</span>(<span class="sc">!</span>year_7) <span class="sc">|&gt;</span> </span>
-<span id="cb7-21"><a href="#cb7-21"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">mdy</span>(date),</span>
-<span id="cb7-22"><a href="#cb7-22"></a>         <span class="at">am_pm =</span> <span class="fu">fct</span>(am_pm),</span>
-<span id="cb7-23"><a href="#cb7-23"></a>         <span class="at">month =</span> <span class="fu">fct</span>(<span class="fu">as.character</span>(month)),</span>
-<span id="cb7-24"><a href="#cb7-24"></a>         <span class="at">day =</span> <span class="fu">fct</span>(<span class="fu">as.character</span>(day)),</span>
-<span id="cb7-25"><a href="#cb7-25"></a>         <span class="at">year =</span> <span class="fu">fct</span>(<span class="fu">as.character</span>(year_4)))</span>
-<span id="cb7-26"><a href="#cb7-26"></a></span>
-<span id="cb7-27"><a href="#cb7-27"></a><span class="in">```</span></span>
-<span id="cb7-28"><a href="#cb7-28"></a></span>
-<span id="cb7-29"><a href="#cb7-29"></a><span class="in">```{r, eval = FALSE}</span></span>
-<span id="cb7-30"><a href="#cb7-30"></a><span class="co"># get basic info</span></span>
-<span id="cb7-31"><a href="#cb7-31"></a><span class="fu">introduce</span>(ordway_all)</span>
-<span id="cb7-32"><a href="#cb7-32"></a></span>
-<span id="cb7-33"><a href="#cb7-33"></a><span class="fu">plot_intro</span>(ordway_all)</span>
-<span id="cb7-34"><a href="#cb7-34"></a><span class="in">```</span></span>
-<span id="cb7-35"><a href="#cb7-35"></a></span>
-<span id="cb7-36"><a href="#cb7-36"></a>There are a significant amount of missing observations; however, no columns are fully missing. About 70% of the variables are continous, and about 30% are discrete. Including the "Notes" variable likely makes it that there are no complete rows, as seen below. It seems reasonable to drop it in the cleaned dataset.</span>
-<span id="cb7-37"><a href="#cb7-37"></a></span>
-<span id="cb7-38"><a href="#cb7-38"></a><span class="in">```{r, eval = FALSE}</span></span>
-<span id="cb7-39"><a href="#cb7-39"></a><span class="co"># look into missing data</span></span>
-<span id="cb7-40"><a href="#cb7-40"></a><span class="fu">plot_missing</span>(ordway_all)</span>
-<span id="cb7-41"><a href="#cb7-41"></a><span class="fu">profile_missing</span>(ordway_all)</span>
-<span id="cb7-42"><a href="#cb7-42"></a><span class="in">```</span></span>
-<span id="cb7-43"><a href="#cb7-43"></a></span>
-<span id="cb7-44"><a href="#cb7-44"></a>There is no missing date-related data. Over half of the observations have missing data for water station variables, so we may need to use only a subset of our data when we consider water quality data. There is relatively little missing data for the weather variables, but avag rain duration and avg max windspeed have a higher percentage of missing variables.</span>
-<span id="cb7-45"><a href="#cb7-45"></a></span>
-<span id="cb7-46"><a href="#cb7-46"></a></span>
-<span id="cb7-47"><a href="#cb7-47"></a><span class="in">```{r, eval = FALSE}</span></span>
-<span id="cb7-48"><a href="#cb7-48"></a><span class="co"># investigate missing variables (plot counts)</span></span>
-<span id="cb7-49"><a href="#cb7-49"></a><span class="co"># plots number of observations by year, by month, by am and pm</span></span>
-<span id="cb7-50"><a href="#cb7-50"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb20-1"><a href="#cb20-1"></a><span class="co">---</span></span>
+<span id="cb20-2"><a href="#cb20-2"></a><span class="an">title:</span><span class="co"> "Sophia S"</span></span>
+<span id="cb20-3"><a href="#cb20-3"></a><span class="co">---</span></span>
+<span id="cb20-4"><a href="#cb20-4"></a></span>
+<span id="cb20-5"><a href="#cb20-5"></a><span class="in">```{r, eval = FALSE}</span></span>
+<span id="cb20-6"><a href="#cb20-6"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb20-7"><a href="#cb20-7"></a><span class="fu">library</span>(janitor)</span>
+<span id="cb20-8"><a href="#cb20-8"></a><span class="fu">library</span>(DataExplorer)</span>
+<span id="cb20-9"><a href="#cb20-9"></a><span class="in">```</span></span>
+<span id="cb20-10"><a href="#cb20-10"></a></span>
+<span id="cb20-11"><a href="#cb20-11"></a><span class="in">```{r, eval = FALSE}</span></span>
+<span id="cb20-12"><a href="#cb20-12"></a>ordway_all <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/raw/Ordway_weather_water_data_2009_2016.csv"</span>)</span>
+<span id="cb20-13"><a href="#cb20-13"></a><span class="in">```</span></span>
+<span id="cb20-14"><a href="#cb20-14"></a></span>
+<span id="cb20-15"><a href="#cb20-15"></a><span class="in">```{r, eval = FALSE}</span></span>
+<span id="cb20-16"><a href="#cb20-16"></a><span class="co"># preliminary cleaning</span></span>
+<span id="cb20-17"><a href="#cb20-17"></a>ordway_all <span class="ot">&lt;-</span> <span class="fu">clean_names</span>(ordway_all)</span>
+<span id="cb20-18"><a href="#cb20-18"></a></span>
+<span id="cb20-19"><a href="#cb20-19"></a>ordway_all <span class="ot">&lt;-</span> ordway_all <span class="sc">|&gt;</span></span>
+<span id="cb20-20"><a href="#cb20-20"></a>  <span class="fu">select</span>(<span class="sc">!</span>year_7) <span class="sc">|&gt;</span> </span>
+<span id="cb20-21"><a href="#cb20-21"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">mdy</span>(date),</span>
+<span id="cb20-22"><a href="#cb20-22"></a>         <span class="at">am_pm =</span> <span class="fu">fct</span>(am_pm),</span>
+<span id="cb20-23"><a href="#cb20-23"></a>         <span class="at">month =</span> <span class="fu">fct</span>(<span class="fu">as.character</span>(month)),</span>
+<span id="cb20-24"><a href="#cb20-24"></a>         <span class="at">day =</span> <span class="fu">fct</span>(<span class="fu">as.character</span>(day)),</span>
+<span id="cb20-25"><a href="#cb20-25"></a>         <span class="at">year =</span> <span class="fu">fct</span>(<span class="fu">as.character</span>(year_4)))</span>
+<span id="cb20-26"><a href="#cb20-26"></a></span>
+<span id="cb20-27"><a href="#cb20-27"></a><span class="in">```</span></span>
+<span id="cb20-28"><a href="#cb20-28"></a></span>
+<span id="cb20-29"><a href="#cb20-29"></a><span class="in">```{r, eval = FALSE}</span></span>
+<span id="cb20-30"><a href="#cb20-30"></a><span class="co"># get basic info</span></span>
+<span id="cb20-31"><a href="#cb20-31"></a><span class="fu">introduce</span>(ordway_all)</span>
+<span id="cb20-32"><a href="#cb20-32"></a></span>
+<span id="cb20-33"><a href="#cb20-33"></a><span class="fu">plot_intro</span>(ordway_all)</span>
+<span id="cb20-34"><a href="#cb20-34"></a><span class="in">```</span></span>
+<span id="cb20-35"><a href="#cb20-35"></a></span>
+<span id="cb20-36"><a href="#cb20-36"></a>There are a significant amount of missing observations; however, no columns are fully missing. About 70% of the variables are continous, and about 30% are discrete. Including the "Notes" variable likely makes it that there are no complete rows, as seen below. It seems reasonable to drop it in the cleaned dataset.</span>
+<span id="cb20-37"><a href="#cb20-37"></a></span>
+<span id="cb20-38"><a href="#cb20-38"></a><span class="in">```{r, eval = FALSE}</span></span>
+<span id="cb20-39"><a href="#cb20-39"></a><span class="co"># look into missing data</span></span>
+<span id="cb20-40"><a href="#cb20-40"></a><span class="fu">plot_missing</span>(ordway_all)</span>
+<span id="cb20-41"><a href="#cb20-41"></a><span class="fu">profile_missing</span>(ordway_all)</span>
+<span id="cb20-42"><a href="#cb20-42"></a><span class="in">```</span></span>
+<span id="cb20-43"><a href="#cb20-43"></a></span>
+<span id="cb20-44"><a href="#cb20-44"></a>There is no missing date-related data. Over half of the observations have missing data for water station variables, so we may need to use only a subset of our data when we consider water quality data. There is relatively little missing data for the weather variables, but avag rain duration and avg max windspeed have a higher percentage of missing variables.</span>
+<span id="cb20-45"><a href="#cb20-45"></a></span>
+<span id="cb20-46"><a href="#cb20-46"></a></span>
+<span id="cb20-47"><a href="#cb20-47"></a><span class="in">```{r, eval = FALSE}</span></span>
+<span id="cb20-48"><a href="#cb20-48"></a><span class="co"># investigate missing variables (plot counts)</span></span>
+<span id="cb20-49"><a href="#cb20-49"></a><span class="co"># plots number of observations by year, by month, by am and pm</span></span>
+<span id="cb20-50"><a href="#cb20-50"></a><span class="in">```</span></span>
+<span id="cb20-51"><a href="#cb20-51"></a></span>
+<span id="cb20-52"><a href="#cb20-52"></a></span>
+<span id="cb20-53"><a href="#cb20-53"></a></span>
+<span id="cb20-54"><a href="#cb20-54"></a><span class="fu">## Re-doing EDA for Ordway Water Dataset</span></span>
+<span id="cb20-55"><a href="#cb20-55"></a></span>
+<span id="cb20-56"><a href="#cb20-56"></a><span class="in">```{r load-libraries}</span></span>
+<span id="cb20-57"><a href="#cb20-57"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb20-58"><a href="#cb20-58"></a><span class="in">```</span></span>
+<span id="cb20-59"><a href="#cb20-59"></a></span>
+<span id="cb20-60"><a href="#cb20-60"></a></span>
+<span id="cb20-61"><a href="#cb20-61"></a><span class="in">```{r read-data}</span></span>
+<span id="cb20-62"><a href="#cb20-62"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/processed/ordway_2013_water.csv"</span>)</span>
+<span id="cb20-63"><a href="#cb20-63"></a><span class="in">```</span></span>
+<span id="cb20-64"><a href="#cb20-64"></a></span>
+<span id="cb20-65"><a href="#cb20-65"></a><span class="in">```{r eda-cleaning}</span></span>
+<span id="cb20-66"><a href="#cb20-66"></a><span class="co"># convert date_time to date variable</span></span>
+<span id="cb20-67"><a href="#cb20-67"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb20-68"><a href="#cb20-68"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">mdy_hm</span>(date_time))</span>
+<span id="cb20-69"><a href="#cb20-69"></a></span>
+<span id="cb20-70"><a href="#cb20-70"></a><span class="co"># create month, day, and hour variables to better explore the data</span></span>
+<span id="cb20-71"><a href="#cb20-71"></a>water_eda <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb20-72"><a href="#cb20-72"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(date_time, <span class="at">label =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb20-73"><a href="#cb20-73"></a>         <span class="at">day =</span> <span class="fu">as_factor</span>(<span class="fu">day</span>(date_time)),</span>
+<span id="cb20-74"><a href="#cb20-74"></a>         <span class="at">hour =</span> <span class="fu">as_factor</span>(<span class="fu">hour</span>(date_time)))</span>
+<span id="cb20-75"><a href="#cb20-75"></a><span class="in">```</span></span>
+<span id="cb20-76"><a href="#cb20-76"></a></span>
+<span id="cb20-77"><a href="#cb20-77"></a><span class="in">```{r summary-stats}</span></span>
+<span id="cb20-78"><a href="#cb20-78"></a><span class="co"># get dimensions of dataset</span></span>
+<span id="cb20-79"><a href="#cb20-79"></a><span class="fu">dim</span>(water_eda)</span>
+<span id="cb20-80"><a href="#cb20-80"></a></span>
+<span id="cb20-81"><a href="#cb20-81"></a><span class="co"># get summaries for numerical variables (ignore non-numerical variables)</span></span>
+<span id="cb20-82"><a href="#cb20-82"></a><span class="fu">summary</span>(water_eda)</span>
+<span id="cb20-83"><a href="#cb20-83"></a><span class="in">```</span></span>
+<span id="cb20-84"><a href="#cb20-84"></a>There are 17,520 observations. That's a lot! But it makes sense because measurements are taken every half hour of every day of the year. With the date_time variable broken out into individual parts, there's a total of 12 variables.</span>
+<span id="cb20-85"><a href="#cb20-85"></a></span>
+<span id="cb20-86"><a href="#cb20-86"></a>There's a considerable amount of NA observations for the numerical variables, except for par_umol_s_m2, which is photosynthetically active radiation, essentially the density of photons (the instrument measures photosynthetically active wavelengths).</span>
+<span id="cb20-87"><a href="#cb20-87"></a></span>
+<span id="cb20-90"><a href="#cb20-90"></a><span class="in">```{r}</span></span>
+<span id="cb20-91"><a href="#cb20-91"></a><span class="co"># get NA counts by month to see if there's any patterns</span></span>
+<span id="cb20-92"><a href="#cb20-92"></a>water_eda <span class="sc">|&gt;</span> </span>
+<span id="cb20-93"><a href="#cb20-93"></a>  <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> </span>
+<span id="cb20-94"><a href="#cb20-94"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span><span class="fu">sum</span>(<span class="fu">is.na</span>(.))))</span>
+<span id="cb20-95"><a href="#cb20-95"></a><span class="in">```</span></span>
+<span id="cb20-96"><a href="#cb20-96"></a></span>
+<span id="cb20-97"><a href="#cb20-97"></a>The NA counts for temp_f through odo_mg_l are all the same value and are all very large, which makes me suspect that they are entirely missing for some months. Since I am focusing on oxygen saturation and dissolved oxygen for my portion of our data story, I will look more closely at odo_sat_pct (percent saturation of dissolved oxygen) and odo_mg_l (an absolute measure of dissolved oxygen, in mg/l). Since they are proxies for each other, I will choose to use odo_sat_pct.</span>
+<span id="cb20-98"><a href="#cb20-98"></a></span>
+<span id="cb20-101"><a href="#cb20-101"></a><span class="in">```{r}</span></span>
+<span id="cb20-102"><a href="#cb20-102"></a><span class="co"># look at proportion of NAs by month for odo_sat_pct - table</span></span>
+<span id="cb20-103"><a href="#cb20-103"></a>water_eda <span class="sc">|&gt;</span> </span>
+<span id="cb20-104"><a href="#cb20-104"></a>  <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> </span>
+<span id="cb20-105"><a href="#cb20-105"></a>  <span class="fu">summarize</span>(<span class="at">prop_na =</span> <span class="fu">mean</span>(<span class="fu">is.na</span>(odo_sat_pct)))</span>
+<span id="cb20-106"><a href="#cb20-106"></a></span>
+<span id="cb20-107"><a href="#cb20-107"></a><span class="co"># graph the above table</span></span>
+<span id="cb20-108"><a href="#cb20-108"></a>water_eda <span class="sc">|&gt;</span> </span>
+<span id="cb20-109"><a href="#cb20-109"></a>  <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> </span>
+<span id="cb20-110"><a href="#cb20-110"></a>  <span class="fu">summarize</span>(<span class="at">prop_na =</span> <span class="fu">mean</span>(<span class="fu">is.na</span>(odo_mg_l))) <span class="sc">|&gt;</span> </span>
+<span id="cb20-111"><a href="#cb20-111"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> month, <span class="at">y =</span> prop_na)) <span class="sc">+</span></span>
+<span id="cb20-112"><a href="#cb20-112"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb20-113"><a href="#cb20-113"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Month"</span>,</span>
+<span id="cb20-114"><a href="#cb20-114"></a>       <span class="at">y =</span> <span class="st">"Proportion NA"</span>,</span>
+<span id="cb20-115"><a href="#cb20-115"></a>       <span class="at">title =</span> <span class="st">"Oxygen Saturation: Proportion of Observations Marked as NA"</span>, </span>
+<span id="cb20-116"><a href="#cb20-116"></a>       <span class="at">subtitle =</span> <span class="st">"Second half of year high in NAs; some months entirely missing"</span>) <span class="sc">+</span></span>
+<span id="cb20-117"><a href="#cb20-117"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb20-118"><a href="#cb20-118"></a><span class="in">```</span></span>
+<span id="cb20-119"><a href="#cb20-119"></a></span>
+<span id="cb20-120"><a href="#cb20-120"></a>Based off of this, it would make sense to direct my analysis for the first half of the year. I think there's still a lot to explore just within the first half of the year, such as how ODO saturation varies with month and time of day. There is also a lot of seasonal change within those months to consider.</span>
+<span id="cb20-121"><a href="#cb20-121"></a></span>
+<span id="cb20-124"><a href="#cb20-124"></a><span class="in">```{r}</span></span>
+<span id="cb20-125"><a href="#cb20-125"></a><span class="co"># look at odo sat by month</span></span>
+<span id="cb20-126"><a href="#cb20-126"></a>water_eda <span class="sc">|&gt;</span> </span>
+<span id="cb20-127"><a href="#cb20-127"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb20-128"><a href="#cb20-128"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> odo_sat_pct, <span class="at">x =</span> month)) <span class="sc">+</span></span>
+<span id="cb20-129"><a href="#cb20-129"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb20-130"><a href="#cb20-130"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb20-131"><a href="#cb20-131"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Month"</span>,</span>
+<span id="cb20-132"><a href="#cb20-132"></a>       <span class="at">y =</span> <span class="st">"Optical Dissolved Oxygen Saturation (%)"</span>,</span>
+<span id="cb20-133"><a href="#cb20-133"></a>       <span class="at">title =</span> <span class="st">"Optical Dissolved Oxygen Saturation by Month"</span>)</span>
+<span id="cb20-134"><a href="#cb20-134"></a><span class="in">```</span></span>
+<span id="cb20-135"><a href="#cb20-135"></a></span>
+<span id="cb20-136"><a href="#cb20-136"></a>The median ODO saturation is decreases between January and March, and then increases again throughout April and May. The median ODO saturation appears to be similar for January and April, with June having the highest median ODO saturation, and March having the lowest. Based off of the graph, June has the largest variation in ODO saturation, with March having the smallest variation.</span>
+<span id="cb20-137"><a href="#cb20-137"></a></span>
+<span id="cb20-138"><a href="#cb20-138"></a>At first, it seems counter intuitive that the saturation values can be greater than 100%. However, <span class="co">[</span><span class="ot">this article</span><span class="co">](https://cdn.ioos.noaa.gov/media/2017/12/super_saturation.pdf)</span> explains that values over 100% are often caused by photosynthesis nearby, and it isn't necessarily instrument or measurement error.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
