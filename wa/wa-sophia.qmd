@@ -1,0 +1,84 @@
+---
+title: "Sophia S."
+---
+
+## Cleaning Ordway Data
+
+```{r load-cleaning-libraries, eval = FALSE}
+# load libraries
+library(tidyverse)
+library(janitor)
+```
+
+```{r read-data, eval = FALSE}
+# read in data
+ordway_2013 <- read_csv("../data/raw/OrdwayWeatherandWaterData2013.csv")
+```
+
+```{r subset-tidy, eval = FALSE}
+# remove extra header row, make the names tidy, and keep only the water station variables
+ordway_water <- ordway_2013 |> 
+  row_to_names(row_number = 1) |> 
+  clean_names(replace = c(janitor:::mu_to_u, "%" = "pct")) |> 
+  select("date_time", "temp_f", "sp_cond_m_s_cm", "p_h", "turb_ntu", "odo_sat_pct", "odo_mg_l", "par_umol_s_m2_2", "level_m") |> 
+  rename(ph = p_h, par_umol_s_m2 = par_umol_s_m2_2) # manually rename
+```
+
+```{r mutate-vars, eval = FALSE}
+# convert date_time to a date time type of variable and convert rest of variables to numeric
+ordway_water <- ordway_water |> 
+  mutate(date_time = mdy_hm(date_time)) |> 
+  mutate(across(temp_f:level_m, as.numeric))
+```
+
+```{r write-processed, eval = FALSE}
+# save to processed data folder
+# write_csv(ordway_water, "../data/processed/ordway_2013_water.csv")
+```
+
+
+
+# Visualizations for PM 5
+
+```{r}
+# load in datasets
+weather <- read_csv("../data/processed/weather1.csv")
+water <- read_csv("../data/processed/ordway_2013_water.csv")
+
+# rename temp_f to water_temp_f
+water <- water |> 
+  rename(water_temp_f = temp_f)
+
+# aggregate water data to daily averages; keep relevant variables
+water_PM5 <- water |> 
+  mutate(date = as_date(date_time)) |> 
+  select(-date_time) |> 
+  group_by(date) |> 
+  summarize(across(.cols = water_temp_f:level_m, \(x) mean(x, na.rm = TRUE), .names = "mean_{.col}"))
+
+# check dimensions
+dim(water_PM5)
+
+# join datasets by date
+weather_water <- water_PM5 |> 
+  inner_join(weather, by = join_by("date" == "Date")) |> 
+  mutate(month = month(date, label = TRUE))
+
+# check dimensions once joined
+dim(weather_water)
+```
+
+```{r}
+# mean daily ODO saturation vs. mean daily water temp
+weather_water |> 
+  filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
+  ggplot(aes(y = mean_odo_sat_pct, x = mean_water_temp_f, color = month)) +
+  geom_point(alpha = 0.6, size = 2) +
+  labs(x = "Mean Daily Water Temp (ºF)",
+       y = "Mean Daily ODO Saturation (%)",
+       title = "Dissolved Oxygen Saturation vs. Water Temp, Month",
+       color = "Month") +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank())
+```
+

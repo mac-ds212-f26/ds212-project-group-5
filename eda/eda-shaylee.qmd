@@ -1,0 +1,169 @@
+---
+title: "Shaylee O'Grady"
+---
+
+Your exploratory data analysis of the team datasets go here.
+
+```{r}
+library(rmarkdown)
+library(knitr)
+library(tidyverse)
+library(ggplot2)
+library(lubridate)
+```
+
+```{r}
+water <- read.csv('../data/processed/ordway_2013_water.csv')
+```
+
+> converting water's date_time variable into date variable
+
+```{r}
+water <- water |> 
+  mutate(date_time = mdy_hm(date_time))
+```
+
+```{r}
+dim(water)
+head(water)
+```
+
+```{r}
+weather <- read.csv('../data/processed/weather1.csv')
+```
+
+```{r}
+dim(weather)
+head(weather)
+```
+
+> The question that I'm exploring is:
+>
+> ***How does air temperature relate to water temperature in Minnesota in 2013?***
+
+
+```{r}
+weather <- read_csv('../data/processed/weather1.csv')
+
+weather <- weather |>
+  mutate(average_temp = (max_temp_f + min_temp_f) / 2)
+
+summary(weather$average_temp)   
+
+write_csv(weather, "weather1_fixed.csv")
+```
+
+```{r}
+head(weather)
+```
+
+> The water data is recorded every 30 minutes, but the weather data is daily. To compare them, I average water temperature to one value per day.
+
+```{r}
+water_daily <- water |>
+  mutate(date = as_date(date_time)) |>
+  group_by(date) |>
+  summarize(water_temp = mean(temp_f, na.rm = TRUE)) |>
+  mutate(water_temp = ifelse(is.nan(water_temp), NA, water_temp))
+```
+
+> Next I join the two datasets by date and label each day with its season, to see whether the relationship changes through the year.
+
+```{r}
+temps <- weather |>
+  mutate(date = ymd(Date)) |>
+  select(date, air_temp = average_temp) |>
+  left_join(water_daily, by = "date") |>
+  mutate(season = case_when(
+    month(date) %in% c(12, 1, 2) ~ "Winter",
+    month(date) %in% 3:5         ~ "Spring",
+    month(date) %in% 6:8         ~ "Summer",
+    TRUE                         ~ "Fall"
+  ),
+  season = factor(season, levels = c("Winter", "Spring", "Summer", "Fall")))
+
+head(temps)
+
+# Days with both air and water temperature (should be 295)
+sum(!is.na(temps$water_temp))
+```
+
+> **Visual 1, first try:** a basic plot of air and water temperature over 2013, to see whether they follow the same seasonal pattern.
+
+```{r}
+temps |>
+  pivot_longer(c(air_temp, water_temp), names_to = "type", values_to = "temp") |>
+  ggplot(aes(x = date, y = temp, color = type)) +
+  geom_line()
+```
+
+> Both lines follow the same seasonal pattern, but water is much smoother. To make that clearer, I relabel the lines, choose colors, add a 32°F reference line, and give the plot a title that states the finding. The gap in late August and September is when the water sensor was offline.
+
+```{r}
+temps |>
+  pivot_longer(c(air_temp, water_temp), names_to = "type", values_to = "temp") |>
+  mutate(type = recode(type,
+                       air_temp = "Air (Twin Cities)",
+                       water_temp = "Water (River Lake)")) |>
+  ggplot(aes(x = date, y = temp, color = type)) +
+  geom_hline(yintercept = 32, linetype = "dotted", color = "gray50") +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  scale_color_manual(values = c("#E07A5F", "#3D5A80")) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  labs(title = "Water follows air temperature, but smoother and a bit lagged",
+       subtitle = "Daily average temperature, 2013 (dotted line = 32°F)",
+       x = NULL, y = "Temperature (°F)", color = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top")
+
+
+```
+
+> **Visual 2, first try:** a scatter plot of air temperature against water temperature, to measure how closely they're related.
+
+```{r}
+ggplot(temps, aes(x = air_temp, y = water_temp)) +
+  geom_point(na.rm = TRUE)
+
+cor(temps$air_temp, temps$water_temp, use = "complete.obs")
+```
+
+> The relationship is strong (r = 0.92), but the points flatten out at the cold end. Coloring by season shows why: in winter, water stays near freezing no matter how cold the air gets.
+
+```{r}
+ggplot(temps, aes(x = air_temp, y = water_temp)) +
+  geom_point(aes(color = season), size = 2.3, alpha = 0.85, na.rm = TRUE) +
+  geom_smooth(method = "loess", se = FALSE, color = "black", na.rm = TRUE) +
+  scale_color_manual(values = c(Winter = "#3D5A80", Spring = "#81B29A",
+                                Summer = "#E07A5F", Fall = "#E9B44C")) +
+  labs(title = "Warmer air means warmer water, until winter hits freezing",
+       subtitle = "Each point is one day in 2013. r = 0.92",
+       x = "Daily average air temperature (°F)",
+       y = "Daily average water temperature (°F)",
+       color = "Season") +
+  theme_minimal(base_size = 14)
+
+ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
+```
+
+> Finally, I calculate the numbers for our presentation: how many days water trails air, and how the relationship differs by season.
+
+```{r}
+# Lag: the number of days by which water best lines up with air (should be 2)
+tibble(lag_days = 0:10) |>
+  mutate(r = map_dbl(lag_days, \(k) cor(lag(temps$air_temp, k), temps$water_temp,
+                                        use = "complete.obs"))) |>
+  arrange(desc(r))
+
+# By season: winter r is near 0, and fall water is about 7°F warmer than air
+temps |>
+  drop_na(water_temp) |>
+  group_by(season) |>
+  summarize(days = n(),
+            r = cor(air_temp, water_temp),
+            water_minus_air = mean(water_temp - air_temp))
+```
+
+
+
+
