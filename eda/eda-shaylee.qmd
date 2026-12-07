@@ -91,10 +91,25 @@ sum(!is.na(temps$water_temp))
 > **Visual 1, first try:** a basic plot of air and water temperature over 2013, to see whether they follow the same seasonal pattern.
 
 ```{r}
+library(showtext)
+font_add_google("Cabin")
+font_add_google("Outfit")
+showtext_auto()
+```
+
+```{r}
 temps |>
   pivot_longer(c(air_temp, water_temp), names_to = "type", values_to = "temp") |>
   ggplot(aes(x = date, y = temp, color = type)) +
-  geom_line()
+  geom_line()+
+  labs(title = "Daily Average Temperature in 2013",
+       x = NULL, y = "Temperature (°F)", color = NULL)+
+  theme(legend.position = "top")+
+  theme(
+    plot.title = element_text(
+      family = "Cabin"))+
+  theme_minimal()
+
 ```
 
 > Both lines follow the same seasonal pattern, but water is much smoother. To make that clearer, I relabel the lines, choose colors, add a 32°F reference line, and give the plot a title that states the finding. The gap in late August and September is when the water sensor was offline.
@@ -108,15 +123,21 @@ temps |>
   ggplot(aes(x = date, y = temp, color = type)) +
   geom_hline(yintercept = 32, linetype = "dotted", color = "gray50") +
   geom_line(linewidth = 0.8, na.rm = TRUE) +
-  scale_color_manual(values = c("#E07A5F", "#3D5A80")) +
-  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
-  labs(title = "Water follows air temperature, but smoother and a bit lagged",
-       subtitle = "Daily average temperature, 2013 (dotted line = 32°F)",
+  scale_color_manual(values = c("Air (Twin Cities)" = "#D55E00",
+                                "Water (River Lake)" = "#3D5A80")) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b",
+               expand = expansion(mult = c(0.02, 0.15))) +
+  geom_text(data = \(d) d |> filter(!is.na(temp)) |> group_by(type) |> slice_max(date, n = 1),
+            aes(label = type), hjust = 0, nudge_x = 5, size = 4.5,
+            fontface = "bold", family = "Cabin") +
+  labs(title = "Daily Average <span style='color:#D55E00'>Air</span> and <span style='color:#3D5A80'>Water</span> Temperature in 2013",
+       subtitle = "Water follows air temperature, but smoother and a bit lagged. (dotted line = 32°F)",
        x = NULL, y = "Temperature (°F)", color = NULL) +
-  theme_minimal(base_size = 14) +
-  theme(legend.position = "top")
-
-
+  theme_minimal(base_size = 14, base_family = "Cabin") +
+  theme(plot.title = ggtext::element_markdown(family = "Outfit", face = "bold"),
+        legend.position = "none",
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank())
 ```
 
 > **Visual 2, first try:** a scatter plot of air temperature against water temperature, to measure how closely they're related.
@@ -143,7 +164,7 @@ ggplot(temps, aes(x = air_temp, y = water_temp)) +
        color = "Season") +
   theme_minimal(base_size = 14)
 
-ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
+#ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
 ```
 
 > Finally, I calculate the numbers for our presentation: how many days water trails air, and how the relationship differs by season.
