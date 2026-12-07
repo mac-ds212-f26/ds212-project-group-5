@@ -72,13 +72,32 @@ dim(weather_water)
 # mean daily ODO saturation vs. mean daily water temp
 weather_water |> 
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
-  ggplot(aes(y = mean_odo_sat_pct, x = mean_water_temp_f, color = month)) +
-  geom_point(alpha = 0.6, size = 2) +
+  ggplot(aes(y = mean_odo_sat_pct, x = mean_water_temp_f)) +
+  geom_point(aes(color = month), alpha = 0.6, size = 2) +
+  geom_smooth(se = FALSE) +
   labs(x = "Mean Daily Water Temp (ºF)",
        y = "Mean Daily ODO Saturation (%)",
        title = "Dissolved Oxygen Saturation vs. Water Temp, Month",
        color = "Month") +
   theme_minimal() +
   theme(panel.grid.minor = element_blank())
+```
+
+```{r}
+# mean daily ODO saturation vs. mean daily water temp
+weather_water |> 
+  filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
+  ggplot(aes(y = mean_odo_mg_l, x = mean_water_temp_f)) +
+  geom_point(aes(color = month), alpha = 0.6, size = 2) +
+  labs(x = "Mean Daily Water Temp (ºF)",
+       y = "Mean Daily DO (mg/l)",
+       title = "Dissolved Oxygen (mg/l) vs. Water Temp, Month",
+       color = "Month") +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank())
+```
+
+```{r}
+# check out potential color palettes
 ```
 
