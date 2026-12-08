@@ -41,6 +41,11 @@ ordway_water <- ordway_water |>
 # Visualizations for PM 5
 
 ```{r}
+# load libraries
+library(tidyverse)
+```
+
+```{r}
 # load in datasets
 weather <- read_csv("../data/processed/weather1.csv")
 water <- read_csv("../data/processed/ordway_2013_water.csv")
@@ -69,35 +74,84 @@ dim(weather_water)
 ```
 
 ```{r}
+# prep showtext for adding Cabin font
+library(showtext)
+font_add_google("Cabin")
+font_add_google("Outfit")
+showtext_opts(dpi = 300)
+```
+
+```{r}
 # mean daily ODO saturation vs. mean daily water temp
 weather_water |> 
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
   ggplot(aes(y = mean_odo_sat_pct, x = mean_water_temp_f)) +
-  geom_point(aes(color = month), alpha = 0.6, size = 2) +
-  geom_smooth(se = FALSE) +
+  geom_point(aes(color = month), alpha = 0.75, size = 2.5) +
+  scale_color_manual(values = c(Jan = "#3D5A80", Feb = "#52818D", Mar = "#81B29A",
+                                Apr = "#E9B44C", May = "#E59655", Jun = "#E07A5F")) +
   labs(x = "Mean Daily Water Temp (ºF)",
-       y = "Mean Daily ODO Saturation (%)",
-       title = "Dissolved Oxygen Saturation vs. Water Temp, Month",
+       y = "Mean Daily DO Saturation (%)",
+       title = "Dissolved Oxygen (DO) Saturation vs. Water Temp, Month",
+       subtitle = "Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis",
        color = "Month") +
   theme_minimal() +
-  theme(panel.grid.minor = element_blank())
+  theme(plot.title = element_text(
+      family = "Outfit",
+      face = "bold",
+      margin = margin(b = 5)),
+      legend.title = element_text(
+      family = "Cabin"),
+      plot.subtitle = element_text(
+      family = "Outfit",
+      margin = margin(b = 15)),
+      panel.grid.minor = element_blank(),
+      axis.title.x = element_text(
+        family = "Cabin",
+        margin = margin(t = 12)),
+        axis.title.y = element_text(
+        family = "Cabin",
+        margin = margin(r = 10)),
+      axis.text = element_text(
+        family = "Cabin")
+      )
+
+# ggsave("../figures/DO_sat_scatter.png", width = 8.5, height = 4.5, dpi = 300)
 ```
 
 ```{r}
-# mean daily ODO saturation vs. mean daily water temp
+# mean daily ODO (mg/l) vs. mean daily water temp
 weather_water |> 
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
   ggplot(aes(y = mean_odo_mg_l, x = mean_water_temp_f)) +
-  geom_point(aes(color = month), alpha = 0.6, size = 2) +
+  geom_point(aes(color = month), alpha = 0.75, size = 2.5) +
+  scale_color_manual(values = c(Jan = "#3D5A80", Feb = "#52818D", Mar = "#81B29A",
+                                Apr = "#E9B44C", May = "#E59655", Jun = "#E07A5F")) +
   labs(x = "Mean Daily Water Temp (ºF)",
        y = "Mean Daily DO (mg/l)",
-       title = "Dissolved Oxygen (mg/l) vs. Water Temp, Month",
+       title = "Absolute Dissolved Oxygen (DO) vs. Water Temp and Month",
+       subtitle = "Negative relationship supports notion of photosynthesis in spring, summer months",
        color = "Month") +
   theme_minimal() +
-  theme(panel.grid.minor = element_blank())
-```
+  theme(plot.title = element_text(
+      family = "Outfit",
+      face = "bold",
+      margin = margin(b = 5)),
+      legend.title = element_text(
+      family = "Cabin"),
+      plot.subtitle = element_text(
+      family = "Outfit",
+      size = 11,
+      margin = margin(b = 17)),
+      panel.grid.minor = element_blank(),
+      axis.title.x = element_text(
+        family = "Cabin",
+        margin = margin(t = 12)),
+        axis.title.y = element_text(
+        family = "Cabin",
+        margin = margin(r = 10)),
+      axis.text = element_text(
+        family = "Cabin")
+      )
 
-```{r}
-# check out potential color palettes
+ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)
 ```
-
