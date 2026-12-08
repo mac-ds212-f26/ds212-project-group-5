@@ -2,13 +2,13 @@
 title: "Ordway Weather"
 ---
 
-*Motivation*
+***Motivation***
 
 As college students in Minnesota, we are experiencing first hand the impacts of climate change.
 This year has already broken records in the latest first snowfall, and there have been insanely warm temperatures this fall.
 This brings us to our interest in the connections between weather and water quality in Minnesota, specifically looking at the Ordway Field Station, an area special to many in the Macalester community.
 
-*Research Questions*
+***Research Questions***
 
 Our research questions for this project are the following:
 
@@ -18,6 +18,192 @@ Our research questions for this project are the following:
 
 - How does water level in the Mississippi River differ from that in River Lake?
 
+***Background***
+
+Firstly, we need our audience to understand our study area.
+River Lake is not necessarily a lake or a river by definition, instead it is more of an inlet alongside the Mississippi River that is on the Ordway property.
+
+\* INSERT PHOTO
+
+Next, we need to explain the variables that we will be using.
+
+The following variables will be used in our research:
+
+[From the Ordway Weather and Water dataset]{.underline}
+
+- Temp F → The temperature of the water in River Lake (Fahrenheit).
+
+- Turb+ NTU+ → The average turbidity, or clarity of water.
+  Turbidity measures how much light is being scattered/blocked as it is moving through the water (NTU).
+
+- ODOSat% → The optical dissolved oxygen saturation in the water (%).
+
+[From the Twin Cities, Minnesota DNR dataset]{.underline}
+
+- Average Temp → The daily average temperature of the air (Fahrenheit).
+- Precip In → The amount of precipitation (Inches).
+
+***Data Collection***
+
+Data was collected from two datasets.
+The first was a 2013 dataset from the Ordway Field Station, taken by sensors that are placed at River Lake.
+Data was taken every 30 minutes.
+This dataset will be referred to as the "water dataset".
+The second was a 2013 dataset from the Minnesota DNR station in the Twin Cities.
+Data was taken daily.
+This datset wil be referred to as the "weather dataset".
+
+There were 70 days in the fall that were missing from the water dataset due to the sensor being offline.
+Therefore in cleaning the data these days were removed from the weather dataset.
+Additionally, the water dataset was cleaned so that there was only one reading for each day, instead of one every 30 minutes.
+
+After each dataset was individually cleaned, the two were merged together for analysis.
+In merging, the date and time variable had to be adjusted as they were classified as two separate types prior.
+
+***Data Insights***
+
+The follow packages were used to complete analysis:
+
 ```{r}
-# a test code chunk
+library(tidyverse)
+library(dplyr)
+library(lubridate)
+library(showtext)
 ```
+
+The data was loaded in as the following:
+
+```{r}
+water <- read.csv("data/processed/ordway_2013_water.csv")
+weather <- read.csv("data/processed/weather1.csv")
+```
+
+[How does air temperature relate to water temperature?]{.underline}
+
+\*Shaylee insert info
+
+[How does rainfall impact water turbidity?]{.underline}
+
+The data for this section was cleaned in the following order:
+
+Merge all data in the water dataset from the same days to only have one entry for each variable.
+
+```{r}
+water <- water %>%
+  mutate(Date = as_date(ymd_hms(date_time))) %>%
+  group_by(Date) %>%
+  summarize(across(where(is.numeric), \(x) mean(x, na.rm = TRUE)),
+            .groups = "drop")
+```
+
+Merge the datsets together.
+
+```{r}
+weather <- weather %>%
+  mutate(Date = as.Date(Date))
+
+weather_water <- inner_join(weather, water, by = "Date")
+```
+
+First a plot was created to explore the general relationship between rainfall and turbidity.
+
+```{r}
+weather_water %>%
+  
+  filter(precip_in != 0) %>%
+  
+  ggplot(aes(x = precip_in, y = turb_ntu)) +
+  geom_point(color = "#E07A5F") +
+  geom_smooth(method = "lm", se = FALSE, color = "grey") +
+  
+  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The Impact Precipitation has on Turbidity", subtitle = "There are 3 notable outliers", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station") +
+  
+  theme_minimal() +
+  theme(plot.title.position = "plot", plot.caption.position = "plot",
+    plot.title = element_text(family = "Outfit", face = "bold"), 
+    plot.subtitle = element_text(family = "Cabin"),
+    axis.text = element_text(family = "Cabin"),
+    plot.caption = element_text(family = "Cabin", hjust = 0, size = 5, color = "grey")
+  )
+```
+
+This plot showed a very weak, positive, linear relationship.
+Additionally it was seen that there were 3 outliers.
+
+Next, a boxplot was created to help determine more clear conclusions.
+Precipitation was split into 4 classes and then compared to turbidity.
+
+```{r}
+weather_water %>%
+  
+  filter(!is.na(precip_in), !is.na(turb_ntu)) %>%
+  
+  mutate(rain_level = case_when(
+    precip_in == 0      ~ "None (0 in)",
+    precip_in <= 0.25   ~ "Light (0.01–0.25 in)",
+    precip_in <= 0.75   ~ "Moderate (0.26–0.75 in)",
+    TRUE             ~ "Heavy (> 0.75 in)"
+  ),
+  
+  rain_level = factor(rain_level, levels = c(
+    "None (0 in)", "Light (0.01–0.25 in)", "Moderate (0.26–0.75 in)", "Heavy (> 0.75 in)"
+  ))) %>%
+  
+  ggplot(aes(x = rain_level, y = turb_ntu)) +
+  geom_boxplot(outlier.shape = NA, fill = "#E9B44C", color ="#3D5A80") +
+  labs(
+    title = "Turbidity Across Precipitation Levels", subtitle = "Precipitation was split into 4 classes: None, Light, Moderate, and Heavy", y = "Turbidity (NTU)", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station") +
+
+  coord_cartesian(ylim = c(0, 40)) +
+  
+  theme_minimal() +
+  theme(plot.title.position = "plot", plot.caption.position = "plot",
+    plot.title = element_text(family = "Outfit", face = "bold"), 
+    axis.title.y = element_text(family = "Cabin"), 
+    axis.text = element_text(family = "Cabin"), 
+    plot.subtitle = element_text(family = "Cabin"), 
+    plot.caption = element_text(family = "Cabin", hjust = 0, size = 5, color = "grey"),
+    axis.title.x = element_blank())
+```
+
+Finally, a scatter plot was recreated to explore the impact that seasons have on the relationship between precipitation and turbidity.
+
+```{r}
+weather_water %>%
+  
+  mutate(season = factor(case_when(
+    month(Date) %in% c(12, 1, 2) ~ "Winter",
+    month(Date) %in% 3:5         ~ "Spring",
+    month(Date) %in% 6:8         ~ "Summer",
+    TRUE                         ~ "Fall"
+  ), levels = c("Winter", "Spring", "Summer", "Fall"))) %>%
+  
+  ggplot(aes(x = precip_in, y = turb_ntu)) +
+  geom_point(aes(color = season)) +
+  facet_wrap(~ season) +
+  geom_smooth(method = "lm", se = FALSE, color = "grey", linewidth = 0.5) +
+  
+  scale_color_manual(values = c(Winter = "#3D5A80", Spring = "#81B29A",
+                                Summer = "#E07A5F", Fall = "#E9B44C")) +
+  
+  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The Impact Precipitation has on Turbidity by Season", subtitle = "Fall has fewer points due to missing data", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station", color = "Season") +
+  
+  theme_minimal() +
+  theme(plot.title.position = "plot", plot.caption.position = "plot",
+        plot.title = element_text(family = "Outfit", face = "bold"), 
+        plot.subtitle = element_text(family = "Cabin"), 
+        axis.title.y = element_text(family = "Cabin"), 
+        axis.title.x = element_text(family = "Cabin"), 
+        axis.text = element_text(family = "Cabin"), 
+        legend.title = element_text(family = "Cabin"), 
+        legend.text = element_text(family = "Cabin"), 
+        plot.caption = element_text(family = "Cabin", hjust = 0, size = 5, color = "grey"))
+```
+
+[How does water level in the Mississippi River differ from that in River Lake?]{.underline}
+
+\*Sophia insert info
+
+***Conclusions/Big Picture***
+
+***Limitations and Future Work***

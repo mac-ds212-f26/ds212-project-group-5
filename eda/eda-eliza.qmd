@@ -32,7 +32,7 @@ Merge all data from the same days to only have one entry for each variable.
 
 ```{r}
 water <- water %>%
-  mutate(Date = as_date(mdy_hm(date_time))) %>%
+  mutate(Date = as_date(ymd_hms(date_time))) %>%
   group_by(Date) %>%
   summarize(across(where(is.numeric), \(x) mean(x, na.rm = TRUE)),
             .groups = "drop")
@@ -65,9 +65,16 @@ Graph without days with 0in precipitation but with outliers
 weather_water %>%
   filter(precip_in != 0) %>%
   ggplot(aes(x = precip_in, y = turb_ntu)) +
-  geom_point() +
-  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The impact precipitation has on turbidity") +
-  theme_minimal()
+  geom_point(color = "#E07A5F") +
+  geom_smooth(method = "lm", se = FALSE, color = "grey") +
+  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The Impact Precipitation has on Turbidity", subtitle = "There are 3 notable outliers", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station") +
+  theme_minimal() +
+  theme(plot.title.position = "plot", plot.caption.position = "plot",
+    plot.title = element_text(family = "Outfit", face = "bold"), 
+    plot.subtitle = element_text(family = "Cabin"),
+    axis.text = element_text(family = "Cabin"),
+    plot.caption = element_text(family = "Cabin", hjust = 0, size = 5, color = "grey")
+  )
 ```
 
 
@@ -80,5 +87,121 @@ weather_water %>%
   geom_point() +
   coord_cartesian(xlim = c(0, 2), ylim = c(0, 40)) +
   labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The impact precipitation has on turbidity") +
+  theme_minimal() +
+  theme(plot.title.position = "plot", plot.caption.position = "plot",
+    plot.title = element_text(family = "Outfit", face = "bold"))
+```
+
+
+Color code by season
+
+```{r}
+weather_water %>%
+  mutate(season = case_when(
+    month(Date) %in% c(12, 1, 2) ~ "Winter",
+    month(Date) %in% 3:5         ~ "Spring",
+    month(Date) %in% 6:8         ~ "Summer",
+    TRUE                         ~ "Fall"
+  )) %>%
+  filter(precip_in != 0) %>%
+  ggplot(aes(x = precip_in, y = turb_ntu, color = season)) +
+  geom_point() +
+  geom_smooth(se = FALSE) +
+  coord_cartesian(xlim = c(0, 2), ylim = c(0, 40)) +
+  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The impact precipitation has on turbidity") +
   theme_minimal()
 ```
+
+Color code by season with the 0 precip days
+
+
+```{r}
+weather_water %>%
+  mutate(season = case_when(
+    month(Date) %in% c(12, 1, 2) ~ "Winter",
+    month(Date) %in% 3:5         ~ "Spring",
+    month(Date) %in% 6:8         ~ "Summer",
+    TRUE                         ~ "Fall"
+  )) %>%
+  ggplot(aes(x = precip_in, y = turb_ntu)) +
+  geom_point(aes(color = season)) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The impact precipitation has on turbidity") +
+  theme_minimal()
+```
+
+```{r}
+library(showtext)
+font_add_google("Cabin")
+font_add_google("Outfit")
+showtext_auto()
+```
+
+
+Explore using a boxplot insead
+
+
+```{r}
+weather_water %>%
+  
+  filter(!is.na(precip_in), !is.na(turb_ntu)) %>%
+  
+  mutate(rain_level = case_when(
+    precip_in == 0      ~ "None (0 in)",
+    precip_in <= 0.25   ~ "Light (0.01–0.25 in)",
+    precip_in <= 0.75   ~ "Moderate (0.26–0.75 in)",
+    TRUE             ~ "Heavy (> 0.75 in)"
+  ),
+  
+  rain_level = factor(rain_level, levels = c(
+    "None (0 in)", "Light (0.01–0.25 in)", "Moderate (0.26–0.75 in)", "Heavy (> 0.75 in)"
+  ))) %>%
+  
+  ggplot(aes(x = rain_level, y = turb_ntu)) +
+  
+  geom_boxplot(outlier.shape = NA, fill = "#E9B44C", color ="#3D5A80") +
+  labs(
+    title = "Turbidity Across Precipitation Levels", subtitle = "Precipitation was split into 4 classes: None, Light, Moderate, and Heavy", y = "Turbidity (NTU)", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station") +
+
+  coord_cartesian(ylim = c(0, 40)) +
+  
+  theme_minimal() +
+  
+  theme(plot.title.position = "plot", plot.caption.position = "plot",
+    plot.title = element_text(family = "Outfit", face = "bold"), axis.title.y = element_text(
+      family = "Cabin"), axis.text = element_text(
+      family = "Cabin"), plot.subtitle = element_text(
+      family = "Cabin"), plot.caption = element_text(
+      family = "Cabin", hjust = 0, size = 5, color = "grey"),
+      axis.title.x = element_blank())
+```
+
+```{r}
+weather_water %>%
+  mutate(season = factor(case_when(
+    month(Date) %in% c(12, 1, 2) ~ "Winter",
+    month(Date) %in% 3:5         ~ "Spring",
+    month(Date) %in% 6:8         ~ "Summer",
+    TRUE                         ~ "Fall"
+  ), levels = c("Winter", "Spring", "Summer", "Fall"))) %>%
+  ggplot(aes(x = precip_in, y = turb_ntu)) +
+  geom_point(aes(color = season)) +
+  facet_wrap(~ season) +
+  geom_smooth(method = "lm", se = FALSE, color = "grey", linewidth = 0.5) +
+  scale_color_manual(values = c(Winter = "#3D5A80", Spring = "#81B29A",
+                                Summer = "#E07A5F", Fall = "#E9B44C")) +
+  labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The Impact Precipitation has on Turbidity by Season", subtitle = "Fall has fewer points due to missing data", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station", color = "Season") +
+  theme_minimal() +
+  theme(plot.title.position = "plot", plot.caption.position = "plot",
+        plot.title = element_text(family = "Outfit", face = "bold"), plot.subtitle = element_text(
+      family = "Cabin"), axis.title.y = element_text(
+      family = "Cabin"), axis.title.x = element_text(
+      family = "Cabin"), axis.text = element_text(
+      family = "Cabin"), legend.title = element_text(
+      family = "Cabin"), legend.text = element_text(
+      family = "Cabin"), plot.caption = element_text(
+      family = "Cabin", hjust = 0, size = 5, color = "grey"))
+```
+
+
+
