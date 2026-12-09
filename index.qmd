@@ -1,5 +1,8 @@
 ---
 title: "Ordway Weather"
+editor: 
+  markdown: 
+    wrap: sentence
 ---
 
 ***Motivation***
@@ -23,7 +26,7 @@ Our research questions for this project are the following:
 Firstly, we need our audience to understand our study area.
 River Lake is not necessarily a lake or a river by definition, instead it is more of an inlet alongside the Mississippi River that is on the Ordway property.
 
-\* INSERT PHOTO
+<img src="&apos;RiverLakeMap.png&apos;" height="500px"/>
 
 Next, we need to explain the variables that we will be using.
 
@@ -69,6 +72,8 @@ library(tidyverse)
 library(dplyr)
 library(lubridate)
 library(showtext)
+library(ggtext)
+library(gt)
 ```
 
 The data was loaded in as the following:
@@ -80,7 +85,77 @@ weather <- read.csv("data/processed/weather1.csv")
 
 [How does air temperature relate to water temperature?]{.underline}
 
-\*Shaylee insert info
+```{r}
+water <- water |> 
+  mutate(date_time = mdy_hm(date_time))
+
+water_daily <- water |>
+  mutate(date = as_date(date_time)) |>
+  group_by(date) |>
+  summarize(water_temp = mean(temp_f, na.rm = TRUE)) |>
+  mutate(water_temp = ifelse(is.nan(water_temp), NA, water_temp))
+```
+
+```{r}
+temps <- weather |>
+  mutate(date = ymd(Date)) |>
+  select(date, air_temp = average_temp) |>
+  left_join(water_daily, by = "date") |>
+  mutate(season = case_when(
+    month(date) %in% c(12, 1, 2) ~ "Winter",
+    month(date) %in% 3:5         ~ "Spring",
+    month(date) %in% 6:8         ~ "Summer",
+    TRUE                         ~ "Fall"
+  ),
+  season = factor(season, levels = c("Winter", "Spring", "Summer", "Fall")))
+
+head(temps)
+
+# Days with both air and water temperature (should be 295)
+sum(!is.na(temps$water_temp))
+```
+
+```{r}
+temps |>
+  pivot_longer(c(air_temp, water_temp), names_to = "type", values_to = "temp") |>
+  mutate(type = recode(type,
+                       air_temp = "Air (Twin Cities)",
+                       water_temp = "Water (River Lake)")) |>
+  ggplot(aes(x = date, y = temp, color = type)) +
+  geom_hline(yintercept = 32, linetype = "dotted", color = "gray50") +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  scale_color_manual(values = c("Air (Twin Cities)" = "#D55E00",
+                                "Water (River Lake)" = "#3D5A80")) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b",
+               expand = expansion(mult = c(0.02, 0.15))) +
+  geom_text(data = \(d) d |> filter(!is.na(temp)) |> group_by(type) |> slice_max(date, n = 1),
+            aes(label = type), hjust = 0, nudge_x = 5, size = 4.5,
+            fontface = "bold", family = "Cabin") +
+  labs(title = "Daily Average <span style='color:#D55E00'>Air</span> and <span style='color:#3D5A80'>Water</span> Temperature in 2013",
+       subtitle = "Water follows air temperature, but smoother and a bit lagged. (dotted line = 32°F)",
+       x = NULL, y = "Temperature (°F)", color = NULL) +
+  theme_minimal(base_size = 14, base_family = "Cabin") +
+  theme(plot.title = ggtext::element_markdown(family = "Outfit", face = "bold"),
+        legend.position = "none",
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank())
+```
+
+```{r}
+ggplot(temps, aes(x = air_temp, y = water_temp)) +
+  geom_point(aes(color = season), size = 2.3, alpha = 0.85, na.rm = TRUE) +
+  geom_smooth(method = "loess", se = FALSE, color = "black", na.rm = TRUE) +
+  scale_color_manual(values = c(Winter = "#3D5A80", Spring = "#81B29A",
+                                Summer = "#E07A5F", Fall = "#E9B44C")) +
+  labs(title = "Warmer air means warmer water, until winter hits freezing",
+       subtitle = "Each point is one day in 2013. r = 0.92",
+       x = "Daily average air temperature (°F)",
+       y = "Daily average water temperature (°F)",
+       color = "Season") +
+  theme_minimal(base_size = 14)
+
+ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
+```
 
 [How does rainfall impact water turbidity?]{.underline}
 
