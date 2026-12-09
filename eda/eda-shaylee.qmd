@@ -41,7 +41,6 @@ head(weather)
 >
 > ***How does air temperature relate to water temperature in Minnesota in 2013?***
 
-
 ```{r}
 weather <- read_csv('../data/processed/weather1.csv')
 
@@ -91,6 +90,7 @@ sum(!is.na(temps$water_temp))
 > **Visual 1, first try:** a basic plot of air and water temperature over 2013, to see whether they follow the same seasonal pattern.
 
 ```{r}
+# This code is purely for a specific text font theme within the package "showtext"
 library(showtext)
 font_add_google("Cabin")
 font_add_google("Outfit")
@@ -164,7 +164,7 @@ ggplot(temps, aes(x = air_temp, y = water_temp)) +
        color = "Season") +
   theme_minimal(base_size = 14)
 
-#ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
+ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
 ```
 
 > Finally, I calculate the numbers for our presentation: how many days water trails air, and how the relationship differs by season.
@@ -185,6 +185,20 @@ temps |>
             water_minus_air = mean(water_temp - air_temp))
 ```
 
+```{r}
+library(gt)
 
-
-
+# By season: winter r is near 0, and fall water is about 7°F warmer than air
+temps |>
+  drop_na(water_temp) |>
+  group_by(season) |>
+  summarize(days = n(),
+            r = cor(air_temp, water_temp),
+            water_minus_air = mean(water_temp - air_temp)) |>
+  gt() |>
+  tab_header(title = md("**Air and water by season**")) |>
+  cols_label(season = "Season", days = "Days", r = "Correlation (r)",
+             water_minus_air = "Water − Air (°F)") |>
+  fmt_number(c(r, water_minus_air), decimals = 2) |>
+  cols_align("center")
+```
