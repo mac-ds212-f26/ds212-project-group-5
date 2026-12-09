@@ -13,14 +13,14 @@ library(lubridate)
 ```
 
 ```{r}
-water <- read.csv('../data/processed/ordway_2013_water.csv')
+water <- read.csv("../data/processed/ordway_2013_water.csv")
 ```
 
 > converting water's date_time variable into date variable
 
 ```{r}
 water <- water |> 
-  mutate(date_time = mdy_hm(date_time))
+  mutate(date_time = as.Date(date_time))
 ```
 
 ```{r}
