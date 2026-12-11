@@ -31,7 +31,9 @@ Our research questions for this project are the following:
 Firstly, we need our audience to understand our study area.
 River Lake is not necessarily a lake or a river by definition, instead it is more of an inlet alongside the Mississippi River that is on the Ordway property.
 
-
+<img src="photos/RiverLakeMap.png"
+     alt="River and Lake Map"
+     width="500">
 
 Next, we need to explain the variables that we will be using.
 
