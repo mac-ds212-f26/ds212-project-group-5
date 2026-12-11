@@ -446,9 +446,234 @@ cookieconsent.run({
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="fu">library</span>(rmarkdown)</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="fu">library</span>(knitr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(rmarkdown)</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="fu">library</span>(lubridate)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a>water <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../data/processed/ordway_2013_water.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>converting water’s date_time variable into date variable</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb3-2"><a href="#cb3-2"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">as.Date</span>(date_time))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a><span class="fu">dim</span>(water)</span>
+<span id="cb4-2"><a href="#cb4-2"></a><span class="fu">head</span>(water)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a>weather <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">'../data/processed/weather1.csv'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a><span class="fu">dim</span>(weather)</span>
+<span id="cb6-2"><a href="#cb6-2"></a><span class="fu">head</span>(weather)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>The question that I’m exploring is:</p>
+<p><strong><em>How does air temperature relate to water temperature in Minnesota in 2013?</em></strong></p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1"></a>weather <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">'../data/processed/weather1.csv'</span>)</span>
+<span id="cb7-2"><a href="#cb7-2"></a></span>
+<span id="cb7-3"><a href="#cb7-3"></a>weather <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4"></a>  <span class="fu">mutate</span>(<span class="at">average_temp =</span> (max_temp_f <span class="sc">+</span> min_temp_f) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb7-5"><a href="#cb7-5"></a></span>
+<span id="cb7-6"><a href="#cb7-6"></a><span class="fu">summary</span>(weather<span class="sc">$</span>average_temp)   </span>
+<span id="cb7-7"><a href="#cb7-7"></a></span>
+<span id="cb7-8"><a href="#cb7-8"></a><span class="fu">write_csv</span>(weather, <span class="st">"weather1_fixed.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a><span class="fu">head</span>(weather)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>The water data is recorded every 30 minutes, but the weather data is daily. To compare them, I average water temperature to one value per day.</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1"></a>water_daily <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4"></a>  <span class="fu">summarize</span>(<span class="at">water_temp =</span> <span class="fu">mean</span>(temp_f, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5"></a>  <span class="fu">mutate</span>(<span class="at">water_temp =</span> <span class="fu">ifelse</span>(<span class="fu">is.nan</span>(water_temp), <span class="cn">NA</span>, water_temp))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>Next I join the two datasets by date and label each day with its season, to see whether the relationship changes through the year.</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a>temps <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">ymd</span>(Date)) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3"></a>  <span class="fu">select</span>(date, <span class="at">air_temp =</span> average_temp) <span class="sc">|&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4"></a>  <span class="fu">left_join</span>(water_daily, <span class="at">by =</span> <span class="st">"date"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5"></a>  <span class="fu">mutate</span>(<span class="at">season =</span> <span class="fu">case_when</span>(</span>
+<span id="cb10-6"><a href="#cb10-6"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Winter"</span>,</span>
+<span id="cb10-7"><a href="#cb10-7"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>         <span class="sc">~</span> <span class="st">"Spring"</span>,</span>
+<span id="cb10-8"><a href="#cb10-8"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>         <span class="sc">~</span> <span class="st">"Summer"</span>,</span>
+<span id="cb10-9"><a href="#cb10-9"></a>    <span class="cn">TRUE</span>                         <span class="sc">~</span> <span class="st">"Fall"</span></span>
+<span id="cb10-10"><a href="#cb10-10"></a>  ),</span>
+<span id="cb10-11"><a href="#cb10-11"></a>  <span class="at">season =</span> <span class="fu">factor</span>(season, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Winter"</span>, <span class="st">"Spring"</span>, <span class="st">"Summer"</span>, <span class="st">"Fall"</span>)))</span>
+<span id="cb10-12"><a href="#cb10-12"></a></span>
+<span id="cb10-13"><a href="#cb10-13"></a><span class="fu">head</span>(temps)</span>
+<span id="cb10-14"><a href="#cb10-14"></a></span>
+<span id="cb10-15"><a href="#cb10-15"></a><span class="co"># Days with both air and water temperature (should be 295)</span></span>
+<span id="cb10-16"><a href="#cb10-16"></a><span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(temps<span class="sc">$</span>water_temp))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p><strong>Visual 1, first try:</strong> a basic plot of air and water temperature over 2013, to see whether they follow the same seasonal pattern.</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1"></a><span class="fu">library</span>(showtext)</span>
+<span id="cb11-2"><a href="#cb11-2"></a><span class="fu">font_add_google</span>(<span class="st">"Cabin"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3"></a><span class="fu">font_add_google</span>(<span class="st">"Outfit"</span>)</span>
+<span id="cb11-4"><a href="#cb11-4"></a><span class="fu">showtext_auto</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1"></a>temps <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(air_temp, water_temp), <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"temp"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> temp, <span class="at">color =</span> type)) <span class="sc">+</span></span>
+<span id="cb12-4"><a href="#cb12-4"></a>  <span class="fu">geom_line</span>()<span class="sc">+</span></span>
+<span id="cb12-5"><a href="#cb12-5"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Daily Average Temperature in 2013"</span>,</span>
+<span id="cb12-6"><a href="#cb12-6"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">color =</span> <span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb12-7"><a href="#cb12-7"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"top"</span>)<span class="sc">+</span></span>
+<span id="cb12-8"><a href="#cb12-8"></a>  <span class="fu">theme</span>(</span>
+<span id="cb12-9"><a href="#cb12-9"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb12-10"><a href="#cb12-10"></a>      <span class="at">family =</span> <span class="st">"Cabin"</span>))<span class="sc">+</span></span>
+<span id="cb12-11"><a href="#cb12-11"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>Both lines follow the same seasonal pattern, but water is much smoother. To make that clearer, I relabel the lines, choose colors, add a 32°F reference line, and give the plot a title that states the finding. The gap in late August and September is when the water sensor was offline.</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1"></a>temps <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(air_temp, water_temp), <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"temp"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="fu">recode</span>(type,</span>
+<span id="cb13-4"><a href="#cb13-4"></a>                       <span class="at">air_temp =</span> <span class="st">"Air (Twin Cities)"</span>,</span>
+<span id="cb13-5"><a href="#cb13-5"></a>                       <span class="at">water_temp =</span> <span class="st">"Water (River Lake)"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> temp, <span class="at">color =</span> type)) <span class="sc">+</span></span>
+<span id="cb13-7"><a href="#cb13-7"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">32</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"gray50"</span>) <span class="sc">+</span></span>
+<span id="cb13-8"><a href="#cb13-8"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb13-9"><a href="#cb13-9"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Air (Twin Cities)"</span> <span class="ot">=</span> <span class="st">"#D55E00"</span>,</span>
+<span id="cb13-10"><a href="#cb13-10"></a>                                <span class="st">"Water (River Lake)"</span> <span class="ot">=</span> <span class="st">"#3D5A80"</span>)) <span class="sc">+</span></span>
+<span id="cb13-11"><a href="#cb13-11"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"1 month"</span>, <span class="at">date_labels =</span> <span class="st">"%b"</span>,</span>
+<span id="cb13-12"><a href="#cb13-12"></a>               <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.15</span>))) <span class="sc">+</span></span>
+<span id="cb13-13"><a href="#cb13-13"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> \(d) d <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(temp)) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(type) <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(date, <span class="at">n =</span> <span class="dv">1</span>),</span>
+<span id="cb13-14"><a href="#cb13-14"></a>            <span class="fu">aes</span>(<span class="at">label =</span> type), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">nudge_x =</span> <span class="dv">5</span>, <span class="at">size =</span> <span class="fl">4.5</span>,</span>
+<span id="cb13-15"><a href="#cb13-15"></a>            <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
+<span id="cb13-16"><a href="#cb13-16"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Daily Average &lt;span style='color:#D55E00'&gt;Air&lt;/span&gt; and &lt;span style='color:#3D5A80'&gt;Water&lt;/span&gt; Temperature in 2013"</span>,</span>
+<span id="cb13-17"><a href="#cb13-17"></a>       <span class="at">subtitle =</span> <span class="st">"Water follows air temperature, but smoother and a bit lagged. (dotted line = 32°F)"</span>,</span>
+<span id="cb13-18"><a href="#cb13-18"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">color =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb13-19"><a href="#cb13-19"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>, <span class="at">base_family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
+<span id="cb13-20"><a href="#cb13-20"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> ggtext<span class="sc">::</span><span class="fu">element_markdown</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb13-21"><a href="#cb13-21"></a>        <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb13-22"><a href="#cb13-22"></a>        <span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb13-23"><a href="#cb13-23"></a>        <span class="at">panel.grid.minor.x =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb13-24"><a href="#cb13-24"></a>        <span class="at">plot.margin =</span> <span class="fu">margin</span>(<span class="dv">10</span>, <span class="dv">170</span>, <span class="dv">10</span>, <span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p><strong>Visual 2, first try:</strong> a scatter plot of air temperature against water temperature, to measure how closely they’re related.</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1"></a><span class="fu">ggplot</span>(temps, <span class="fu">aes</span>(<span class="at">x =</span> air_temp, <span class="at">y =</span> water_temp)) <span class="sc">+</span></span>
+<span id="cb14-2"><a href="#cb14-2"></a>  <span class="fu">geom_point</span>(<span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-3"><a href="#cb14-3"></a></span>
+<span id="cb14-4"><a href="#cb14-4"></a><span class="fu">cor</span>(temps<span class="sc">$</span>air_temp, temps<span class="sc">$</span>water_temp, <span class="at">use =</span> <span class="st">"complete.obs"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>The relationship is strong (r = 0.92), but the points flatten out at the cold end. Coloring by season shows why: in winter, water stays near freezing no matter how cold the air gets.</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1"></a><span class="fu">ggplot</span>(temps, <span class="fu">aes</span>(<span class="at">x =</span> air_temp, <span class="at">y =</span> water_temp)) <span class="sc">+</span></span>
+<span id="cb15-2"><a href="#cb15-2"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> season), <span class="at">size =</span> <span class="fl">2.3</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb15-3"><a href="#cb15-3"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb15-4"><a href="#cb15-4"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Winter =</span> <span class="st">"#3D5A80"</span>, <span class="at">Spring =</span> <span class="st">"#81B29A"</span>,</span>
+<span id="cb15-5"><a href="#cb15-5"></a>                                <span class="at">Summer =</span> <span class="st">"#E07A5F"</span>, <span class="at">Fall =</span> <span class="st">"#E9B44C"</span>)) <span class="sc">+</span></span>
+<span id="cb15-6"><a href="#cb15-6"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Warmer air means warmer water, until winter hits freezing"</span>,</span>
+<span id="cb15-7"><a href="#cb15-7"></a>       <span class="at">subtitle =</span> <span class="st">"Each point is one day in 2013. r = 0.92"</span>,</span>
+<span id="cb15-8"><a href="#cb15-8"></a>       <span class="at">x =</span> <span class="st">"Daily average air temperature (°F)"</span>,</span>
+<span id="cb15-9"><a href="#cb15-9"></a>       <span class="at">y =</span> <span class="st">"Daily average water temperature (°F)"</span>,</span>
+<span id="cb15-10"><a href="#cb15-10"></a>       <span class="at">color =</span> <span class="st">"Season"</span>) <span class="sc">+</span></span>
+<span id="cb15-11"><a href="#cb15-11"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>) <span class="sc">+</span></span>
+<span id="cb15-12"><a href="#cb15-12"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb15-13"><a href="#cb15-13"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb15-14"><a href="#cb15-14"></a>      <span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb15-15"><a href="#cb15-15"></a>      <span class="at">legend.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb15-16"><a href="#cb15-16"></a>      <span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb15-17"><a href="#cb15-17"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb15-18"><a href="#cb15-18"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>),</span>
+<span id="cb15-19"><a href="#cb15-19"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb15-20"><a href="#cb15-20"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb15-21"><a href="#cb15-21"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb15-22"><a href="#cb15-22"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb15-23"><a href="#cb15-23"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb15-24"><a href="#cb15-24"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>))</span>
+<span id="cb15-25"><a href="#cb15-25"></a></span>
+<span id="cb15-26"><a href="#cb15-26"></a><span class="co">#ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>Finally, I calculate the numbers for our presentation: how many days water trails air, and how the relationship differs by season.</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1"></a><span class="co"># Lag: the number of days by which water best lines up with air (should be 2)</span></span>
+<span id="cb16-2"><a href="#cb16-2"></a><span class="fu">tibble</span>(<span class="at">lag_days =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3"></a>  <span class="fu">mutate</span>(<span class="at">r =</span> <span class="fu">map_dbl</span>(lag_days, \(k) <span class="fu">cor</span>(<span class="fu">lag</span>(temps<span class="sc">$</span>air_temp, k), temps<span class="sc">$</span>water_temp,</span>
+<span id="cb16-4"><a href="#cb16-4"></a>                                        <span class="at">use =</span> <span class="st">"complete.obs"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb16-5"><a href="#cb16-5"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(r))</span>
+<span id="cb16-6"><a href="#cb16-6"></a></span>
+<span id="cb16-7"><a href="#cb16-7"></a><span class="co"># By season: winter r is near 0, and fall water is about 7°F warmer than air</span></span>
+<span id="cb16-8"><a href="#cb16-8"></a>temps <span class="sc">|&gt;</span></span>
+<span id="cb16-9"><a href="#cb16-9"></a>  <span class="fu">drop_na</span>(water_temp) <span class="sc">|&gt;</span></span>
+<span id="cb16-10"><a href="#cb16-10"></a>  <span class="fu">group_by</span>(season) <span class="sc">|&gt;</span></span>
+<span id="cb16-11"><a href="#cb16-11"></a>  <span class="fu">summarize</span>(<span class="at">days =</span> <span class="fu">n</span>(),</span>
+<span id="cb16-12"><a href="#cb16-12"></a>            <span class="at">r =</span> <span class="fu">cor</span>(air_temp, water_temp),</span>
+<span id="cb16-13"><a href="#cb16-13"></a>            <span class="at">water_minus_air =</span> <span class="fu">mean</span>(water_temp <span class="sc">-</span> air_temp))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 
@@ -938,22 +1163,213 @@ cookieconsent.run({
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1"></a><span class="co">---</span></span>
-<span id="cb2-2"><a href="#cb2-2"></a><span class="an">title:</span><span class="co"> "Shaylee O'Grady"</span></span>
-<span id="cb2-3"><a href="#cb2-3"></a><span class="co">---</span></span>
-<span id="cb2-4"><a href="#cb2-4"></a></span>
-<span id="cb2-5"><a href="#cb2-5"></a>Your exploratory data analysis of the team datasets go here.</span>
-<span id="cb2-6"><a href="#cb2-6"></a></span>
-<span id="cb2-9"><a href="#cb2-9"></a><span class="in">```{r}</span></span>
-<span id="cb2-10"><a href="#cb2-10"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb2-11"><a href="#cb2-11"></a><span class="fu">library</span>(rmarkdown)</span>
-<span id="cb2-12"><a href="#cb2-12"></a><span class="fu">library</span>(knitr)</span>
-<span id="cb2-13"><a href="#cb2-13"></a><span class="in">```</span></span>
-<span id="cb2-14"><a href="#cb2-14"></a></span>
-<span id="cb2-15"><a href="#cb2-15"></a></span>
-<span id="cb2-16"><a href="#cb2-16"></a></span>
-<span id="cb2-17"><a href="#cb2-17"></a></span>
-<span id="cb2-18"><a href="#cb2-18"></a></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb17-1"><a href="#cb17-1"></a><span class="co">---</span></span>
+<span id="cb17-2"><a href="#cb17-2"></a><span class="an">title:</span><span class="co"> "Shaylee O'Grady"</span></span>
+<span id="cb17-3"><a href="#cb17-3"></a><span class="an">execute:</span></span>
+<span id="cb17-4"><a href="#cb17-4"></a><span class="co">  eval: false</span></span>
+<span id="cb17-5"><a href="#cb17-5"></a><span class="co">---</span></span>
+<span id="cb17-6"><a href="#cb17-6"></a></span>
+<span id="cb17-7"><a href="#cb17-7"></a>Your exploratory data analysis of the team datasets go here.</span>
+<span id="cb17-8"><a href="#cb17-8"></a></span>
+<span id="cb17-11"><a href="#cb17-11"></a><span class="in">```{r}</span></span>
+<span id="cb17-12"><a href="#cb17-12"></a><span class="fu">library</span>(rmarkdown)</span>
+<span id="cb17-13"><a href="#cb17-13"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb17-14"><a href="#cb17-14"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb17-15"><a href="#cb17-15"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb17-16"><a href="#cb17-16"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb17-17"><a href="#cb17-17"></a><span class="in">```</span></span>
+<span id="cb17-18"><a href="#cb17-18"></a></span>
+<span id="cb17-21"><a href="#cb17-21"></a><span class="in">```{r}</span></span>
+<span id="cb17-22"><a href="#cb17-22"></a>water <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../data/processed/ordway_2013_water.csv"</span>)</span>
+<span id="cb17-23"><a href="#cb17-23"></a><span class="in">```</span></span>
+<span id="cb17-24"><a href="#cb17-24"></a></span>
+<span id="cb17-25"><a href="#cb17-25"></a><span class="at">&gt; converting water's date_time variable into date variable</span></span>
+<span id="cb17-26"><a href="#cb17-26"></a></span>
+<span id="cb17-29"><a href="#cb17-29"></a><span class="in">```{r}</span></span>
+<span id="cb17-30"><a href="#cb17-30"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb17-31"><a href="#cb17-31"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">as.Date</span>(date_time))</span>
+<span id="cb17-32"><a href="#cb17-32"></a><span class="in">```</span></span>
+<span id="cb17-33"><a href="#cb17-33"></a></span>
+<span id="cb17-36"><a href="#cb17-36"></a><span class="in">```{r}</span></span>
+<span id="cb17-37"><a href="#cb17-37"></a><span class="fu">dim</span>(water)</span>
+<span id="cb17-38"><a href="#cb17-38"></a><span class="fu">head</span>(water)</span>
+<span id="cb17-39"><a href="#cb17-39"></a><span class="in">```</span></span>
+<span id="cb17-40"><a href="#cb17-40"></a></span>
+<span id="cb17-43"><a href="#cb17-43"></a><span class="in">```{r}</span></span>
+<span id="cb17-44"><a href="#cb17-44"></a>weather <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">'../data/processed/weather1.csv'</span>)</span>
+<span id="cb17-45"><a href="#cb17-45"></a><span class="in">```</span></span>
+<span id="cb17-46"><a href="#cb17-46"></a></span>
+<span id="cb17-49"><a href="#cb17-49"></a><span class="in">```{r}</span></span>
+<span id="cb17-50"><a href="#cb17-50"></a><span class="fu">dim</span>(weather)</span>
+<span id="cb17-51"><a href="#cb17-51"></a><span class="fu">head</span>(weather)</span>
+<span id="cb17-52"><a href="#cb17-52"></a><span class="in">```</span></span>
+<span id="cb17-53"><a href="#cb17-53"></a></span>
+<span id="cb17-54"><a href="#cb17-54"></a><span class="at">&gt; The question that I'm exploring is:</span></span>
+<span id="cb17-55"><a href="#cb17-55"></a><span class="at">&gt;</span></span>
+<span id="cb17-56"><a href="#cb17-56"></a><span class="at">&gt; ***How does air temperature relate to water temperature in Minnesota in 2013?***</span></span>
+<span id="cb17-57"><a href="#cb17-57"></a></span>
+<span id="cb17-58"><a href="#cb17-58"></a></span>
+<span id="cb17-61"><a href="#cb17-61"></a><span class="in">```{r}</span></span>
+<span id="cb17-62"><a href="#cb17-62"></a>weather <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">'../data/processed/weather1.csv'</span>)</span>
+<span id="cb17-63"><a href="#cb17-63"></a></span>
+<span id="cb17-64"><a href="#cb17-64"></a>weather <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
+<span id="cb17-65"><a href="#cb17-65"></a>  <span class="fu">mutate</span>(<span class="at">average_temp =</span> (max_temp_f <span class="sc">+</span> min_temp_f) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb17-66"><a href="#cb17-66"></a></span>
+<span id="cb17-67"><a href="#cb17-67"></a><span class="fu">summary</span>(weather<span class="sc">$</span>average_temp)   </span>
+<span id="cb17-68"><a href="#cb17-68"></a></span>
+<span id="cb17-69"><a href="#cb17-69"></a><span class="fu">write_csv</span>(weather, <span class="st">"weather1_fixed.csv"</span>)</span>
+<span id="cb17-70"><a href="#cb17-70"></a><span class="in">```</span></span>
+<span id="cb17-71"><a href="#cb17-71"></a></span>
+<span id="cb17-74"><a href="#cb17-74"></a><span class="in">```{r}</span></span>
+<span id="cb17-75"><a href="#cb17-75"></a><span class="fu">head</span>(weather)</span>
+<span id="cb17-76"><a href="#cb17-76"></a><span class="in">```</span></span>
+<span id="cb17-77"><a href="#cb17-77"></a></span>
+<span id="cb17-78"><a href="#cb17-78"></a><span class="at">&gt; The water data is recorded every 30 minutes, but the weather data is daily. To compare them, I average water temperature to one value per day.</span></span>
+<span id="cb17-79"><a href="#cb17-79"></a></span>
+<span id="cb17-82"><a href="#cb17-82"></a><span class="in">```{r}</span></span>
+<span id="cb17-83"><a href="#cb17-83"></a>water_daily <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span></span>
+<span id="cb17-84"><a href="#cb17-84"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span></span>
+<span id="cb17-85"><a href="#cb17-85"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span></span>
+<span id="cb17-86"><a href="#cb17-86"></a>  <span class="fu">summarize</span>(<span class="at">water_temp =</span> <span class="fu">mean</span>(temp_f, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-87"><a href="#cb17-87"></a>  <span class="fu">mutate</span>(<span class="at">water_temp =</span> <span class="fu">ifelse</span>(<span class="fu">is.nan</span>(water_temp), <span class="cn">NA</span>, water_temp))</span>
+<span id="cb17-88"><a href="#cb17-88"></a><span class="in">```</span></span>
+<span id="cb17-89"><a href="#cb17-89"></a></span>
+<span id="cb17-90"><a href="#cb17-90"></a><span class="at">&gt; Next I join the two datasets by date and label each day with its season, to see whether the relationship changes through the year.</span></span>
+<span id="cb17-91"><a href="#cb17-91"></a></span>
+<span id="cb17-94"><a href="#cb17-94"></a><span class="in">```{r}</span></span>
+<span id="cb17-95"><a href="#cb17-95"></a>temps <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
+<span id="cb17-96"><a href="#cb17-96"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">ymd</span>(Date)) <span class="sc">|&gt;</span></span>
+<span id="cb17-97"><a href="#cb17-97"></a>  <span class="fu">select</span>(date, <span class="at">air_temp =</span> average_temp) <span class="sc">|&gt;</span></span>
+<span id="cb17-98"><a href="#cb17-98"></a>  <span class="fu">left_join</span>(water_daily, <span class="at">by =</span> <span class="st">"date"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-99"><a href="#cb17-99"></a>  <span class="fu">mutate</span>(<span class="at">season =</span> <span class="fu">case_when</span>(</span>
+<span id="cb17-100"><a href="#cb17-100"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Winter"</span>,</span>
+<span id="cb17-101"><a href="#cb17-101"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>         <span class="sc">~</span> <span class="st">"Spring"</span>,</span>
+<span id="cb17-102"><a href="#cb17-102"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>         <span class="sc">~</span> <span class="st">"Summer"</span>,</span>
+<span id="cb17-103"><a href="#cb17-103"></a>    <span class="cn">TRUE</span>                         <span class="sc">~</span> <span class="st">"Fall"</span></span>
+<span id="cb17-104"><a href="#cb17-104"></a>  ),</span>
+<span id="cb17-105"><a href="#cb17-105"></a>  <span class="at">season =</span> <span class="fu">factor</span>(season, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Winter"</span>, <span class="st">"Spring"</span>, <span class="st">"Summer"</span>, <span class="st">"Fall"</span>)))</span>
+<span id="cb17-106"><a href="#cb17-106"></a></span>
+<span id="cb17-107"><a href="#cb17-107"></a><span class="fu">head</span>(temps)</span>
+<span id="cb17-108"><a href="#cb17-108"></a></span>
+<span id="cb17-109"><a href="#cb17-109"></a><span class="co"># Days with both air and water temperature (should be 295)</span></span>
+<span id="cb17-110"><a href="#cb17-110"></a><span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(temps<span class="sc">$</span>water_temp))</span>
+<span id="cb17-111"><a href="#cb17-111"></a><span class="in">```</span></span>
+<span id="cb17-112"><a href="#cb17-112"></a></span>
+<span id="cb17-113"><a href="#cb17-113"></a><span class="at">&gt; **Visual 1, first try:** a basic plot of air and water temperature over 2013, to see whether they follow the same seasonal pattern.</span></span>
+<span id="cb17-114"><a href="#cb17-114"></a></span>
+<span id="cb17-117"><a href="#cb17-117"></a><span class="in">```{r}</span></span>
+<span id="cb17-118"><a href="#cb17-118"></a><span class="fu">library</span>(showtext)</span>
+<span id="cb17-119"><a href="#cb17-119"></a><span class="fu">font_add_google</span>(<span class="st">"Cabin"</span>)</span>
+<span id="cb17-120"><a href="#cb17-120"></a><span class="fu">font_add_google</span>(<span class="st">"Outfit"</span>)</span>
+<span id="cb17-121"><a href="#cb17-121"></a><span class="fu">showtext_auto</span>()</span>
+<span id="cb17-122"><a href="#cb17-122"></a><span class="in">```</span></span>
+<span id="cb17-123"><a href="#cb17-123"></a></span>
+<span id="cb17-126"><a href="#cb17-126"></a><span class="in">```{r}</span></span>
+<span id="cb17-127"><a href="#cb17-127"></a>temps <span class="sc">|&gt;</span></span>
+<span id="cb17-128"><a href="#cb17-128"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(air_temp, water_temp), <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"temp"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-129"><a href="#cb17-129"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> temp, <span class="at">color =</span> type)) <span class="sc">+</span></span>
+<span id="cb17-130"><a href="#cb17-130"></a>  <span class="fu">geom_line</span>()<span class="sc">+</span></span>
+<span id="cb17-131"><a href="#cb17-131"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Daily Average Temperature in 2013"</span>,</span>
+<span id="cb17-132"><a href="#cb17-132"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">color =</span> <span class="cn">NULL</span>)<span class="sc">+</span></span>
+<span id="cb17-133"><a href="#cb17-133"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"top"</span>)<span class="sc">+</span></span>
+<span id="cb17-134"><a href="#cb17-134"></a>  <span class="fu">theme</span>(</span>
+<span id="cb17-135"><a href="#cb17-135"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb17-136"><a href="#cb17-136"></a>      <span class="at">family =</span> <span class="st">"Cabin"</span>))<span class="sc">+</span></span>
+<span id="cb17-137"><a href="#cb17-137"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb17-138"><a href="#cb17-138"></a></span>
+<span id="cb17-139"><a href="#cb17-139"></a><span class="in">```</span></span>
+<span id="cb17-140"><a href="#cb17-140"></a></span>
+<span id="cb17-141"><a href="#cb17-141"></a><span class="at">&gt; Both lines follow the same seasonal pattern, but water is much smoother. To make that clearer, I relabel the lines, choose colors, add a 32°F reference line, and give the plot a title that states the finding. The gap in late August and September is when the water sensor was offline.</span></span>
+<span id="cb17-142"><a href="#cb17-142"></a></span>
+<span id="cb17-145"><a href="#cb17-145"></a><span class="in">```{r}</span></span>
+<span id="cb17-146"><a href="#cb17-146"></a><span class="co">#| fig-width: 15</span></span>
+<span id="cb17-147"><a href="#cb17-147"></a><span class="co">#| fig-height: 5.5</span></span>
+<span id="cb17-148"><a href="#cb17-148"></a>temps <span class="sc">|&gt;</span></span>
+<span id="cb17-149"><a href="#cb17-149"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(air_temp, water_temp), <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"temp"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-150"><a href="#cb17-150"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="fu">recode</span>(type,</span>
+<span id="cb17-151"><a href="#cb17-151"></a>                       <span class="at">air_temp =</span> <span class="st">"Air (Twin Cities)"</span>,</span>
+<span id="cb17-152"><a href="#cb17-152"></a>                       <span class="at">water_temp =</span> <span class="st">"Water (River Lake)"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-153"><a href="#cb17-153"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> temp, <span class="at">color =</span> type)) <span class="sc">+</span></span>
+<span id="cb17-154"><a href="#cb17-154"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">32</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"gray50"</span>) <span class="sc">+</span></span>
+<span id="cb17-155"><a href="#cb17-155"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb17-156"><a href="#cb17-156"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Air (Twin Cities)"</span> <span class="ot">=</span> <span class="st">"#D55E00"</span>,</span>
+<span id="cb17-157"><a href="#cb17-157"></a>                                <span class="st">"Water (River Lake)"</span> <span class="ot">=</span> <span class="st">"#3D5A80"</span>)) <span class="sc">+</span></span>
+<span id="cb17-158"><a href="#cb17-158"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"1 month"</span>, <span class="at">date_labels =</span> <span class="st">"%b"</span>,</span>
+<span id="cb17-159"><a href="#cb17-159"></a>               <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.15</span>))) <span class="sc">+</span></span>
+<span id="cb17-160"><a href="#cb17-160"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> \(d) d <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(temp)) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(type) <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(date, <span class="at">n =</span> <span class="dv">1</span>),</span>
+<span id="cb17-161"><a href="#cb17-161"></a>            <span class="fu">aes</span>(<span class="at">label =</span> type), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">nudge_x =</span> <span class="dv">5</span>, <span class="at">size =</span> <span class="fl">4.5</span>,</span>
+<span id="cb17-162"><a href="#cb17-162"></a>            <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
+<span id="cb17-163"><a href="#cb17-163"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Daily Average &lt;span style='color:#D55E00'&gt;Air&lt;/span&gt; and &lt;span style='color:#3D5A80'&gt;Water&lt;/span&gt; Temperature in 2013"</span>,</span>
+<span id="cb17-164"><a href="#cb17-164"></a>       <span class="at">subtitle =</span> <span class="st">"Water follows air temperature, but smoother and a bit lagged. (dotted line = 32°F)"</span>,</span>
+<span id="cb17-165"><a href="#cb17-165"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">color =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb17-166"><a href="#cb17-166"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>, <span class="at">base_family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
+<span id="cb17-167"><a href="#cb17-167"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> ggtext<span class="sc">::</span><span class="fu">element_markdown</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb17-168"><a href="#cb17-168"></a>        <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb17-169"><a href="#cb17-169"></a>        <span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb17-170"><a href="#cb17-170"></a>        <span class="at">panel.grid.minor.x =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb17-171"><a href="#cb17-171"></a>        <span class="at">plot.margin =</span> <span class="fu">margin</span>(<span class="dv">10</span>, <span class="dv">170</span>, <span class="dv">10</span>, <span class="dv">10</span>))</span>
+<span id="cb17-172"><a href="#cb17-172"></a><span class="in">```</span></span>
+<span id="cb17-173"><a href="#cb17-173"></a></span>
+<span id="cb17-174"><a href="#cb17-174"></a><span class="at">&gt; **Visual 2, first try:** a scatter plot of air temperature against water temperature, to measure how closely they're related.</span></span>
+<span id="cb17-175"><a href="#cb17-175"></a></span>
+<span id="cb17-178"><a href="#cb17-178"></a><span class="in">```{r}</span></span>
+<span id="cb17-179"><a href="#cb17-179"></a><span class="fu">ggplot</span>(temps, <span class="fu">aes</span>(<span class="at">x =</span> air_temp, <span class="at">y =</span> water_temp)) <span class="sc">+</span></span>
+<span id="cb17-180"><a href="#cb17-180"></a>  <span class="fu">geom_point</span>(<span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-181"><a href="#cb17-181"></a></span>
+<span id="cb17-182"><a href="#cb17-182"></a><span class="fu">cor</span>(temps<span class="sc">$</span>air_temp, temps<span class="sc">$</span>water_temp, <span class="at">use =</span> <span class="st">"complete.obs"</span>)</span>
+<span id="cb17-183"><a href="#cb17-183"></a><span class="in">```</span></span>
+<span id="cb17-184"><a href="#cb17-184"></a></span>
+<span id="cb17-185"><a href="#cb17-185"></a><span class="at">&gt; The relationship is strong (r = 0.92), but the points flatten out at the cold end. Coloring by season shows why: in winter, water stays near freezing no matter how cold the air gets.</span></span>
+<span id="cb17-186"><a href="#cb17-186"></a></span>
+<span id="cb17-189"><a href="#cb17-189"></a><span class="in">```{r}</span></span>
+<span id="cb17-190"><a href="#cb17-190"></a><span class="fu">ggplot</span>(temps, <span class="fu">aes</span>(<span class="at">x =</span> air_temp, <span class="at">y =</span> water_temp)) <span class="sc">+</span></span>
+<span id="cb17-191"><a href="#cb17-191"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> season), <span class="at">size =</span> <span class="fl">2.3</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb17-192"><a href="#cb17-192"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb17-193"><a href="#cb17-193"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Winter =</span> <span class="st">"#3D5A80"</span>, <span class="at">Spring =</span> <span class="st">"#81B29A"</span>,</span>
+<span id="cb17-194"><a href="#cb17-194"></a>                                <span class="at">Summer =</span> <span class="st">"#E07A5F"</span>, <span class="at">Fall =</span> <span class="st">"#E9B44C"</span>)) <span class="sc">+</span></span>
+<span id="cb17-195"><a href="#cb17-195"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Warmer air means warmer water, until winter hits freezing"</span>,</span>
+<span id="cb17-196"><a href="#cb17-196"></a>       <span class="at">subtitle =</span> <span class="st">"Each point is one day in 2013. r = 0.92"</span>,</span>
+<span id="cb17-197"><a href="#cb17-197"></a>       <span class="at">x =</span> <span class="st">"Daily average air temperature (°F)"</span>,</span>
+<span id="cb17-198"><a href="#cb17-198"></a>       <span class="at">y =</span> <span class="st">"Daily average water temperature (°F)"</span>,</span>
+<span id="cb17-199"><a href="#cb17-199"></a>       <span class="at">color =</span> <span class="st">"Season"</span>) <span class="sc">+</span></span>
+<span id="cb17-200"><a href="#cb17-200"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>) <span class="sc">+</span></span>
+<span id="cb17-201"><a href="#cb17-201"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb17-202"><a href="#cb17-202"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb17-203"><a href="#cb17-203"></a>      <span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb17-204"><a href="#cb17-204"></a>      <span class="at">legend.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb17-205"><a href="#cb17-205"></a>      <span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb17-206"><a href="#cb17-206"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb17-207"><a href="#cb17-207"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>),</span>
+<span id="cb17-208"><a href="#cb17-208"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb17-209"><a href="#cb17-209"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb17-210"><a href="#cb17-210"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb17-211"><a href="#cb17-211"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb17-212"><a href="#cb17-212"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb17-213"><a href="#cb17-213"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>))</span>
+<span id="cb17-214"><a href="#cb17-214"></a></span>
+<span id="cb17-215"><a href="#cb17-215"></a><span class="co">#ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)</span></span>
+<span id="cb17-216"><a href="#cb17-216"></a><span class="in">```</span></span>
+<span id="cb17-217"><a href="#cb17-217"></a></span>
+<span id="cb17-218"><a href="#cb17-218"></a><span class="at">&gt; Finally, I calculate the numbers for our presentation: how many days water trails air, and how the relationship differs by season.</span></span>
+<span id="cb17-219"><a href="#cb17-219"></a></span>
+<span id="cb17-222"><a href="#cb17-222"></a><span class="in">```{r}</span></span>
+<span id="cb17-223"><a href="#cb17-223"></a><span class="co"># Lag: the number of days by which water best lines up with air (should be 2)</span></span>
+<span id="cb17-224"><a href="#cb17-224"></a><span class="fu">tibble</span>(<span class="at">lag_days =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-225"><a href="#cb17-225"></a>  <span class="fu">mutate</span>(<span class="at">r =</span> <span class="fu">map_dbl</span>(lag_days, \(k) <span class="fu">cor</span>(<span class="fu">lag</span>(temps<span class="sc">$</span>air_temp, k), temps<span class="sc">$</span>water_temp,</span>
+<span id="cb17-226"><a href="#cb17-226"></a>                                        <span class="at">use =</span> <span class="st">"complete.obs"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb17-227"><a href="#cb17-227"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(r))</span>
+<span id="cb17-228"><a href="#cb17-228"></a></span>
+<span id="cb17-229"><a href="#cb17-229"></a><span class="co"># By season: winter r is near 0, and fall water is about 7°F warmer than air</span></span>
+<span id="cb17-230"><a href="#cb17-230"></a>temps <span class="sc">|&gt;</span></span>
+<span id="cb17-231"><a href="#cb17-231"></a>  <span class="fu">drop_na</span>(water_temp) <span class="sc">|&gt;</span></span>
+<span id="cb17-232"><a href="#cb17-232"></a>  <span class="fu">group_by</span>(season) <span class="sc">|&gt;</span></span>
+<span id="cb17-233"><a href="#cb17-233"></a>  <span class="fu">summarize</span>(<span class="at">days =</span> <span class="fu">n</span>(),</span>
+<span id="cb17-234"><a href="#cb17-234"></a>            <span class="at">r =</span> <span class="fu">cor</span>(air_temp, water_temp),</span>
+<span id="cb17-235"><a href="#cb17-235"></a>            <span class="at">water_minus_air =</span> <span class="fu">mean</span>(water_temp <span class="sc">-</span> air_temp))</span>
+<span id="cb17-236"><a href="#cb17-236"></a><span class="in">```</span></span>
+<span id="cb17-237"><a href="#cb17-237"></a></span>
+<span id="cb17-238"><a href="#cb17-238"></a></span>
+<span id="cb17-239"><a href="#cb17-239"></a></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

@@ -489,12 +489,134 @@ cookieconsent.run({
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a><span class="co"># save to processed data folder</span></span>
-<span id="cb5-2"><a href="#cb5-2"></a><span class="fu">write_csv</span>(ordway_water, <span class="st">"../data/processed/ordway_2013_water.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-2"><a href="#cb5-2"></a><span class="co"># write_csv(ordway_water, "../data/processed/ordway_2013_water.csv")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
 <section id="visualizations-for-pm-5" class="level1">
 <h1>Visualizations for PM 5</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a><span class="co"># load libraries</span></span>
+<span id="cb6-2"><a href="#cb6-2"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1"></a><span class="co"># load in datasets</span></span>
+<span id="cb7-2"><a href="#cb7-2"></a>weather <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/processed/weather1.csv"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/processed/ordway_2013_water.csv"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4"></a></span>
+<span id="cb7-5"><a href="#cb7-5"></a><span class="co"># rename temp_f to water_temp_f</span></span>
+<span id="cb7-6"><a href="#cb7-6"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb7-7"><a href="#cb7-7"></a>  <span class="fu">rename</span>(<span class="at">water_temp_f =</span> temp_f)</span>
+<span id="cb7-8"><a href="#cb7-8"></a></span>
+<span id="cb7-9"><a href="#cb7-9"></a><span class="co"># aggregate water data to daily averages; keep relevant variables</span></span>
+<span id="cb7-10"><a href="#cb7-10"></a>water_PM5 <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb7-11"><a href="#cb7-11"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span> </span>
+<span id="cb7-12"><a href="#cb7-12"></a>  <span class="fu">select</span>(<span class="sc">-</span>date_time) <span class="sc">|&gt;</span> </span>
+<span id="cb7-13"><a href="#cb7-13"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span> </span>
+<span id="cb7-14"><a href="#cb7-14"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="at">.cols =</span> water_temp_f<span class="sc">:</span>level_m, \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.names =</span> <span class="st">"mean_{.col}"</span>))</span>
+<span id="cb7-15"><a href="#cb7-15"></a></span>
+<span id="cb7-16"><a href="#cb7-16"></a><span class="co"># check dimensions</span></span>
+<span id="cb7-17"><a href="#cb7-17"></a><span class="fu">dim</span>(water_PM5)</span>
+<span id="cb7-18"><a href="#cb7-18"></a></span>
+<span id="cb7-19"><a href="#cb7-19"></a><span class="co"># join datasets by date</span></span>
+<span id="cb7-20"><a href="#cb7-20"></a>weather_water <span class="ot">&lt;-</span> water_PM5 <span class="sc">|&gt;</span> </span>
+<span id="cb7-21"><a href="#cb7-21"></a>  <span class="fu">inner_join</span>(weather, <span class="at">by =</span> <span class="fu">join_by</span>(<span class="st">"date"</span> <span class="sc">==</span> <span class="st">"Date"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb7-22"><a href="#cb7-22"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(date, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb7-23"><a href="#cb7-23"></a></span>
+<span id="cb7-24"><a href="#cb7-24"></a><span class="co"># check dimensions once joined</span></span>
+<span id="cb7-25"><a href="#cb7-25"></a><span class="fu">dim</span>(weather_water)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a><span class="co"># prep showtext for adding Cabin font</span></span>
+<span id="cb8-2"><a href="#cb8-2"></a><span class="fu">library</span>(showtext)</span>
+<span id="cb8-3"><a href="#cb8-3"></a><span class="fu">library</span>(sysfonts)</span>
+<span id="cb8-4"><a href="#cb8-4"></a><span class="fu">font_add_google</span>(<span class="st">"Cabin"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5"></a><span class="fu">font_add_google</span>(<span class="st">"Outfit"</span>)</span>
+<span id="cb8-6"><a href="#cb8-6"></a><span class="fu">showtext_opts</span>(<span class="at">dpi =</span> <span class="dv">300</span>)</span>
+<span id="cb8-7"><a href="#cb8-7"></a><span class="fu">showtext_auto</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1"></a><span class="co"># mean daily ODO saturation vs. mean daily water temp</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a>weather_water <span class="sc">|&gt;</span> </span>
+<span id="cb9-3"><a href="#cb9-3"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb9-4"><a href="#cb9-4"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_sat_pct, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb9-7"><a href="#cb9-7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
+<span id="cb9-8"><a href="#cb9-8"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO Saturation (%)"</span>,</span>
+<span id="cb9-9"><a href="#cb9-9"></a>       <span class="at">title =</span> <span class="st">"Dissolved Oxygen (DO) Saturation vs. Water Temp, Month"</span>,</span>
+<span id="cb9-10"><a href="#cb9-10"></a>       <span class="at">subtitle =</span> <span class="st">"Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis"</span>) <span class="sc">+</span></span>
+<span id="cb9-11"><a href="#cb9-11"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb9-12"><a href="#cb9-12"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb9-13"><a href="#cb9-13"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb9-14"><a href="#cb9-14"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
+<span id="cb9-15"><a href="#cb9-15"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
+<span id="cb9-16"><a href="#cb9-16"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb9-17"><a href="#cb9-17"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb9-18"><a href="#cb9-18"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb9-19"><a href="#cb9-19"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">15</span>)),</span>
+<span id="cb9-20"><a href="#cb9-20"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb9-21"><a href="#cb9-21"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb9-22"><a href="#cb9-22"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb9-23"><a href="#cb9-23"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
+<span id="cb9-24"><a href="#cb9-24"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb9-25"><a href="#cb9-25"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb9-26"><a href="#cb9-26"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
+<span id="cb9-27"><a href="#cb9-27"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb9-28"><a href="#cb9-28"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
+<span id="cb9-29"><a href="#cb9-29"></a>      )</span>
+<span id="cb9-30"><a href="#cb9-30"></a></span>
+<span id="cb9-31"><a href="#cb9-31"></a><span class="co"># ggsave("../figures/DO_sat_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a><span class="co"># mean daily ODO (mg/l) vs. mean daily water temp</span></span>
+<span id="cb10-2"><a href="#cb10-2"></a>weather_water <span class="sc">|&gt;</span> </span>
+<span id="cb10-3"><a href="#cb10-3"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb10-4"><a href="#cb10-4"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_mg_l, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
+<span id="cb10-5"><a href="#cb10-5"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb10-6"><a href="#cb10-6"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb10-7"><a href="#cb10-7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
+<span id="cb10-8"><a href="#cb10-8"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO (mg/l)"</span>,</span>
+<span id="cb10-9"><a href="#cb10-9"></a>       <span class="at">title =</span> <span class="st">"Absolute Dissolved Oxygen (DO) vs. Water Temp and Month"</span>,</span>
+<span id="cb10-10"><a href="#cb10-10"></a>       <span class="at">subtitle =</span> <span class="st">"Negative relationship supports notion of photosynthesis in spring, summer months"</span>) <span class="sc">+</span></span>
+<span id="cb10-11"><a href="#cb10-11"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb10-12"><a href="#cb10-12"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb10-13"><a href="#cb10-13"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb10-14"><a href="#cb10-14"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
+<span id="cb10-15"><a href="#cb10-15"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
+<span id="cb10-16"><a href="#cb10-16"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb10-17"><a href="#cb10-17"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb10-18"><a href="#cb10-18"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb10-19"><a href="#cb10-19"></a>      <span class="at">size =</span> <span class="dv">11</span>,</span>
+<span id="cb10-20"><a href="#cb10-20"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">17</span>)),</span>
+<span id="cb10-21"><a href="#cb10-21"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb10-22"><a href="#cb10-22"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb10-23"><a href="#cb10-23"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb10-24"><a href="#cb10-24"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
+<span id="cb10-25"><a href="#cb10-25"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb10-26"><a href="#cb10-26"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb10-27"><a href="#cb10-27"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
+<span id="cb10-28"><a href="#cb10-28"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb10-29"><a href="#cb10-29"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
+<span id="cb10-30"><a href="#cb10-30"></a>      )</span>
+<span id="cb10-31"><a href="#cb10-31"></a></span>
+<span id="cb10-32"><a href="#cb10-32"></a><span class="co"># ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 
 
 <!-- -->
@@ -980,50 +1102,161 @@ cookieconsent.run({
   <div class="nav-page nav-page-next">
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1"></a><span class="co">---</span></span>
-<span id="cb6-2"><a href="#cb6-2"></a><span class="an">title:</span><span class="co"> "Sophia S."</span></span>
-<span id="cb6-3"><a href="#cb6-3"></a><span class="co">---</span></span>
-<span id="cb6-4"><a href="#cb6-4"></a></span>
-<span id="cb6-5"><a href="#cb6-5"></a><span class="fu">## Cleaning Ordway Data</span></span>
-<span id="cb6-6"><a href="#cb6-6"></a></span>
-<span id="cb6-7"><a href="#cb6-7"></a><span class="in">```{r load-cleaning-libraries}</span></span>
-<span id="cb6-8"><a href="#cb6-8"></a><span class="co"># load libraries</span></span>
-<span id="cb6-9"><a href="#cb6-9"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb6-10"><a href="#cb6-10"></a><span class="fu">library</span>(janitor)</span>
-<span id="cb6-11"><a href="#cb6-11"></a><span class="in">```</span></span>
-<span id="cb6-12"><a href="#cb6-12"></a></span>
-<span id="cb6-13"><a href="#cb6-13"></a><span class="in">```{r read-data}</span></span>
-<span id="cb6-14"><a href="#cb6-14"></a><span class="co"># read in data</span></span>
-<span id="cb6-15"><a href="#cb6-15"></a>ordway_2013 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/raw/OrdwayWeatherandWaterData2013.csv"</span>)</span>
-<span id="cb6-16"><a href="#cb6-16"></a><span class="in">```</span></span>
-<span id="cb6-17"><a href="#cb6-17"></a></span>
-<span id="cb6-18"><a href="#cb6-18"></a><span class="in">```{r subset-tidy}</span></span>
-<span id="cb6-19"><a href="#cb6-19"></a><span class="co"># remove extra header row, make the names tidy, and keep only the water station variables</span></span>
-<span id="cb6-20"><a href="#cb6-20"></a>ordway_water <span class="ot">&lt;-</span> ordway_2013 <span class="sc">|&gt;</span> </span>
-<span id="cb6-21"><a href="#cb6-21"></a>  <span class="fu">row_to_names</span>(<span class="at">row_number =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb6-22"><a href="#cb6-22"></a>  <span class="fu">clean_names</span>(<span class="at">replace =</span> <span class="fu">c</span>(janitor<span class="sc">:::</span>mu_to_u, <span class="st">"%"</span> <span class="ot">=</span> <span class="st">"pct"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb6-23"><a href="#cb6-23"></a>  <span class="fu">select</span>(<span class="st">"date_time"</span>, <span class="st">"temp_f"</span>, <span class="st">"sp_cond_m_s_cm"</span>, <span class="st">"p_h"</span>, <span class="st">"turb_ntu"</span>, <span class="st">"odo_sat_pct"</span>, <span class="st">"odo_mg_l"</span>, <span class="st">"par_umol_s_m2_2"</span>, <span class="st">"level_m"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb6-24"><a href="#cb6-24"></a>  <span class="fu">rename</span>(<span class="at">ph =</span> p_h, <span class="at">par_umol_s_m2 =</span> par_umol_s_m2_2) <span class="co"># manually rename</span></span>
-<span id="cb6-25"><a href="#cb6-25"></a><span class="in">```</span></span>
-<span id="cb6-26"><a href="#cb6-26"></a></span>
-<span id="cb6-27"><a href="#cb6-27"></a><span class="in">```{r mutate-vars}</span></span>
-<span id="cb6-28"><a href="#cb6-28"></a><span class="co"># convert date_time to a date time type of variable and convert rest of variables to numeric</span></span>
-<span id="cb6-29"><a href="#cb6-29"></a>ordway_water <span class="ot">&lt;-</span> ordway_water <span class="sc">|&gt;</span> </span>
-<span id="cb6-30"><a href="#cb6-30"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">mdy_hm</span>(date_time)) <span class="sc">|&gt;</span> </span>
-<span id="cb6-31"><a href="#cb6-31"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(temp_f<span class="sc">:</span>level_m, as.numeric))</span>
-<span id="cb6-32"><a href="#cb6-32"></a><span class="in">```</span></span>
-<span id="cb6-33"><a href="#cb6-33"></a></span>
-<span id="cb6-34"><a href="#cb6-34"></a><span class="in">```{r write-processed}</span></span>
-<span id="cb6-35"><a href="#cb6-35"></a><span class="co"># save to processed data folder</span></span>
-<span id="cb6-36"><a href="#cb6-36"></a><span class="fu">write_csv</span>(ordway_water, <span class="st">"../data/processed/ordway_2013_water.csv"</span>)</span>
-<span id="cb6-37"><a href="#cb6-37"></a><span class="in">```</span></span>
-<span id="cb6-38"><a href="#cb6-38"></a></span>
-<span id="cb6-39"><a href="#cb6-39"></a></span>
-<span id="cb6-40"><a href="#cb6-40"></a></span>
-<span id="cb6-41"><a href="#cb6-41"></a><span class="fu"># Visualizations for PM 5</span></span>
-<span id="cb6-42"><a href="#cb6-42"></a></span>
-<span id="cb6-45"><a href="#cb6-45"></a><span class="in">```{r}</span></span>
-<span id="cb6-46"><a href="#cb6-46"></a><span class="in">```</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1"></a><span class="co">---</span></span>
+<span id="cb11-2"><a href="#cb11-2"></a><span class="an">title:</span><span class="co"> "Sophia S."</span></span>
+<span id="cb11-3"><a href="#cb11-3"></a><span class="an">execute:</span></span>
+<span id="cb11-4"><a href="#cb11-4"></a><span class="co">  eval: false</span></span>
+<span id="cb11-5"><a href="#cb11-5"></a><span class="co">---</span></span>
+<span id="cb11-6"><a href="#cb11-6"></a></span>
+<span id="cb11-7"><a href="#cb11-7"></a><span class="fu">## Cleaning Ordway Data</span></span>
+<span id="cb11-8"><a href="#cb11-8"></a></span>
+<span id="cb11-9"><a href="#cb11-9"></a><span class="in">```{r load-cleaning-libraries, eval = FALSE}</span></span>
+<span id="cb11-10"><a href="#cb11-10"></a><span class="co"># load libraries</span></span>
+<span id="cb11-11"><a href="#cb11-11"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb11-12"><a href="#cb11-12"></a><span class="fu">library</span>(janitor)</span>
+<span id="cb11-13"><a href="#cb11-13"></a><span class="in">```</span></span>
+<span id="cb11-14"><a href="#cb11-14"></a></span>
+<span id="cb11-15"><a href="#cb11-15"></a><span class="in">```{r read-data, eval = FALSE}</span></span>
+<span id="cb11-16"><a href="#cb11-16"></a><span class="co"># read in data</span></span>
+<span id="cb11-17"><a href="#cb11-17"></a>ordway_2013 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/raw/OrdwayWeatherandWaterData2013.csv"</span>)</span>
+<span id="cb11-18"><a href="#cb11-18"></a><span class="in">```</span></span>
+<span id="cb11-19"><a href="#cb11-19"></a></span>
+<span id="cb11-20"><a href="#cb11-20"></a><span class="in">```{r subset-tidy, eval = FALSE}</span></span>
+<span id="cb11-21"><a href="#cb11-21"></a><span class="co"># remove extra header row, make the names tidy, and keep only the water station variables</span></span>
+<span id="cb11-22"><a href="#cb11-22"></a>ordway_water <span class="ot">&lt;-</span> ordway_2013 <span class="sc">|&gt;</span> </span>
+<span id="cb11-23"><a href="#cb11-23"></a>  <span class="fu">row_to_names</span>(<span class="at">row_number =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb11-24"><a href="#cb11-24"></a>  <span class="fu">clean_names</span>(<span class="at">replace =</span> <span class="fu">c</span>(janitor<span class="sc">:::</span>mu_to_u, <span class="st">"%"</span> <span class="ot">=</span> <span class="st">"pct"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb11-25"><a href="#cb11-25"></a>  <span class="fu">select</span>(<span class="st">"date_time"</span>, <span class="st">"temp_f"</span>, <span class="st">"sp_cond_m_s_cm"</span>, <span class="st">"p_h"</span>, <span class="st">"turb_ntu"</span>, <span class="st">"odo_sat_pct"</span>, <span class="st">"odo_mg_l"</span>, <span class="st">"par_umol_s_m2_2"</span>, <span class="st">"level_m"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb11-26"><a href="#cb11-26"></a>  <span class="fu">rename</span>(<span class="at">ph =</span> p_h, <span class="at">par_umol_s_m2 =</span> par_umol_s_m2_2) <span class="co"># manually rename</span></span>
+<span id="cb11-27"><a href="#cb11-27"></a><span class="in">```</span></span>
+<span id="cb11-28"><a href="#cb11-28"></a></span>
+<span id="cb11-29"><a href="#cb11-29"></a><span class="in">```{r mutate-vars, eval = FALSE}</span></span>
+<span id="cb11-30"><a href="#cb11-30"></a><span class="co"># convert date_time to a date time type of variable and convert rest of variables to numeric</span></span>
+<span id="cb11-31"><a href="#cb11-31"></a>ordway_water <span class="ot">&lt;-</span> ordway_water <span class="sc">|&gt;</span> </span>
+<span id="cb11-32"><a href="#cb11-32"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">mdy_hm</span>(date_time)) <span class="sc">|&gt;</span> </span>
+<span id="cb11-33"><a href="#cb11-33"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(temp_f<span class="sc">:</span>level_m, as.numeric))</span>
+<span id="cb11-34"><a href="#cb11-34"></a><span class="in">```</span></span>
+<span id="cb11-35"><a href="#cb11-35"></a></span>
+<span id="cb11-36"><a href="#cb11-36"></a><span class="in">```{r write-processed, eval = FALSE}</span></span>
+<span id="cb11-37"><a href="#cb11-37"></a><span class="co"># save to processed data folder</span></span>
+<span id="cb11-38"><a href="#cb11-38"></a><span class="co"># write_csv(ordway_water, "../data/processed/ordway_2013_water.csv")</span></span>
+<span id="cb11-39"><a href="#cb11-39"></a><span class="in">```</span></span>
+<span id="cb11-40"><a href="#cb11-40"></a></span>
+<span id="cb11-41"><a href="#cb11-41"></a></span>
+<span id="cb11-42"><a href="#cb11-42"></a></span>
+<span id="cb11-43"><a href="#cb11-43"></a><span class="fu"># Visualizations for PM 5</span></span>
+<span id="cb11-44"><a href="#cb11-44"></a></span>
+<span id="cb11-47"><a href="#cb11-47"></a><span class="in">```{r}</span></span>
+<span id="cb11-48"><a href="#cb11-48"></a><span class="co"># load libraries</span></span>
+<span id="cb11-49"><a href="#cb11-49"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb11-50"><a href="#cb11-50"></a><span class="in">```</span></span>
+<span id="cb11-51"><a href="#cb11-51"></a></span>
+<span id="cb11-54"><a href="#cb11-54"></a><span class="in">```{r}</span></span>
+<span id="cb11-55"><a href="#cb11-55"></a><span class="co"># load in datasets</span></span>
+<span id="cb11-56"><a href="#cb11-56"></a>weather <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/processed/weather1.csv"</span>)</span>
+<span id="cb11-57"><a href="#cb11-57"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"../data/processed/ordway_2013_water.csv"</span>)</span>
+<span id="cb11-58"><a href="#cb11-58"></a></span>
+<span id="cb11-59"><a href="#cb11-59"></a><span class="co"># rename temp_f to water_temp_f</span></span>
+<span id="cb11-60"><a href="#cb11-60"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb11-61"><a href="#cb11-61"></a>  <span class="fu">rename</span>(<span class="at">water_temp_f =</span> temp_f)</span>
+<span id="cb11-62"><a href="#cb11-62"></a></span>
+<span id="cb11-63"><a href="#cb11-63"></a><span class="co"># aggregate water data to daily averages; keep relevant variables</span></span>
+<span id="cb11-64"><a href="#cb11-64"></a>water_PM5 <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb11-65"><a href="#cb11-65"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span> </span>
+<span id="cb11-66"><a href="#cb11-66"></a>  <span class="fu">select</span>(<span class="sc">-</span>date_time) <span class="sc">|&gt;</span> </span>
+<span id="cb11-67"><a href="#cb11-67"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span> </span>
+<span id="cb11-68"><a href="#cb11-68"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="at">.cols =</span> water_temp_f<span class="sc">:</span>level_m, \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.names =</span> <span class="st">"mean_{.col}"</span>))</span>
+<span id="cb11-69"><a href="#cb11-69"></a></span>
+<span id="cb11-70"><a href="#cb11-70"></a><span class="co"># check dimensions</span></span>
+<span id="cb11-71"><a href="#cb11-71"></a><span class="fu">dim</span>(water_PM5)</span>
+<span id="cb11-72"><a href="#cb11-72"></a></span>
+<span id="cb11-73"><a href="#cb11-73"></a><span class="co"># join datasets by date</span></span>
+<span id="cb11-74"><a href="#cb11-74"></a>weather_water <span class="ot">&lt;-</span> water_PM5 <span class="sc">|&gt;</span> </span>
+<span id="cb11-75"><a href="#cb11-75"></a>  <span class="fu">inner_join</span>(weather, <span class="at">by =</span> <span class="fu">join_by</span>(<span class="st">"date"</span> <span class="sc">==</span> <span class="st">"Date"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb11-76"><a href="#cb11-76"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(date, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb11-77"><a href="#cb11-77"></a></span>
+<span id="cb11-78"><a href="#cb11-78"></a><span class="co"># check dimensions once joined</span></span>
+<span id="cb11-79"><a href="#cb11-79"></a><span class="fu">dim</span>(weather_water)</span>
+<span id="cb11-80"><a href="#cb11-80"></a><span class="in">```</span></span>
+<span id="cb11-81"><a href="#cb11-81"></a></span>
+<span id="cb11-84"><a href="#cb11-84"></a><span class="in">```{r}</span></span>
+<span id="cb11-85"><a href="#cb11-85"></a><span class="co"># prep showtext for adding Cabin font</span></span>
+<span id="cb11-86"><a href="#cb11-86"></a><span class="fu">library</span>(showtext)</span>
+<span id="cb11-87"><a href="#cb11-87"></a><span class="fu">library</span>(sysfonts)</span>
+<span id="cb11-88"><a href="#cb11-88"></a><span class="fu">font_add_google</span>(<span class="st">"Cabin"</span>)</span>
+<span id="cb11-89"><a href="#cb11-89"></a><span class="fu">font_add_google</span>(<span class="st">"Outfit"</span>)</span>
+<span id="cb11-90"><a href="#cb11-90"></a><span class="fu">showtext_opts</span>(<span class="at">dpi =</span> <span class="dv">300</span>)</span>
+<span id="cb11-91"><a href="#cb11-91"></a><span class="fu">showtext_auto</span>()</span>
+<span id="cb11-92"><a href="#cb11-92"></a><span class="in">```</span></span>
+<span id="cb11-93"><a href="#cb11-93"></a></span>
+<span id="cb11-96"><a href="#cb11-96"></a><span class="in">```{r}</span></span>
+<span id="cb11-97"><a href="#cb11-97"></a><span class="co"># mean daily ODO saturation vs. mean daily water temp</span></span>
+<span id="cb11-98"><a href="#cb11-98"></a>weather_water <span class="sc">|&gt;</span> </span>
+<span id="cb11-99"><a href="#cb11-99"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb11-100"><a href="#cb11-100"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_sat_pct, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
+<span id="cb11-101"><a href="#cb11-101"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb11-102"><a href="#cb11-102"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb11-103"><a href="#cb11-103"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
+<span id="cb11-104"><a href="#cb11-104"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO Saturation (%)"</span>,</span>
+<span id="cb11-105"><a href="#cb11-105"></a>       <span class="at">title =</span> <span class="st">"Dissolved Oxygen (DO) Saturation vs. Water Temp, Month"</span>,</span>
+<span id="cb11-106"><a href="#cb11-106"></a>       <span class="at">subtitle =</span> <span class="st">"Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis"</span>) <span class="sc">+</span></span>
+<span id="cb11-107"><a href="#cb11-107"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb11-108"><a href="#cb11-108"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-109"><a href="#cb11-109"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb11-110"><a href="#cb11-110"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
+<span id="cb11-111"><a href="#cb11-111"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
+<span id="cb11-112"><a href="#cb11-112"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb11-113"><a href="#cb11-113"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-114"><a href="#cb11-114"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb11-115"><a href="#cb11-115"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">15</span>)),</span>
+<span id="cb11-116"><a href="#cb11-116"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb11-117"><a href="#cb11-117"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-118"><a href="#cb11-118"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb11-119"><a href="#cb11-119"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
+<span id="cb11-120"><a href="#cb11-120"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-121"><a href="#cb11-121"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb11-122"><a href="#cb11-122"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
+<span id="cb11-123"><a href="#cb11-123"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-124"><a href="#cb11-124"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
+<span id="cb11-125"><a href="#cb11-125"></a>      )</span>
+<span id="cb11-126"><a href="#cb11-126"></a></span>
+<span id="cb11-127"><a href="#cb11-127"></a><span class="co"># ggsave("../figures/DO_sat_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span>
+<span id="cb11-128"><a href="#cb11-128"></a><span class="in">```</span></span>
+<span id="cb11-129"><a href="#cb11-129"></a></span>
+<span id="cb11-132"><a href="#cb11-132"></a><span class="in">```{r}</span></span>
+<span id="cb11-133"><a href="#cb11-133"></a><span class="co"># mean daily ODO (mg/l) vs. mean daily water temp</span></span>
+<span id="cb11-134"><a href="#cb11-134"></a>weather_water <span class="sc">|&gt;</span> </span>
+<span id="cb11-135"><a href="#cb11-135"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb11-136"><a href="#cb11-136"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_mg_l, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
+<span id="cb11-137"><a href="#cb11-137"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb11-138"><a href="#cb11-138"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb11-139"><a href="#cb11-139"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
+<span id="cb11-140"><a href="#cb11-140"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO (mg/l)"</span>,</span>
+<span id="cb11-141"><a href="#cb11-141"></a>       <span class="at">title =</span> <span class="st">"Absolute Dissolved Oxygen (DO) vs. Water Temp and Month"</span>,</span>
+<span id="cb11-142"><a href="#cb11-142"></a>       <span class="at">subtitle =</span> <span class="st">"Negative relationship supports notion of photosynthesis in spring, summer months"</span>) <span class="sc">+</span></span>
+<span id="cb11-143"><a href="#cb11-143"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb11-144"><a href="#cb11-144"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-145"><a href="#cb11-145"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb11-146"><a href="#cb11-146"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
+<span id="cb11-147"><a href="#cb11-147"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
+<span id="cb11-148"><a href="#cb11-148"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb11-149"><a href="#cb11-149"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-150"><a href="#cb11-150"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb11-151"><a href="#cb11-151"></a>      <span class="at">size =</span> <span class="dv">11</span>,</span>
+<span id="cb11-152"><a href="#cb11-152"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">17</span>)),</span>
+<span id="cb11-153"><a href="#cb11-153"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb11-154"><a href="#cb11-154"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-155"><a href="#cb11-155"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb11-156"><a href="#cb11-156"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
+<span id="cb11-157"><a href="#cb11-157"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-158"><a href="#cb11-158"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb11-159"><a href="#cb11-159"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
+<span id="cb11-160"><a href="#cb11-160"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb11-161"><a href="#cb11-161"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
+<span id="cb11-162"><a href="#cb11-162"></a>      )</span>
+<span id="cb11-163"><a href="#cb11-163"></a></span>
+<span id="cb11-164"><a href="#cb11-164"></a><span class="co"># ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span>
+<span id="cb11-165"><a href="#cb11-165"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
