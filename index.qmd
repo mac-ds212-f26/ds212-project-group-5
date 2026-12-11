@@ -126,7 +126,16 @@ head(temps)
 sum(!is.na(temps$water_temp))
 ```
 
+We combined the weather and water-quality data sets using the date so we could compare daily air and water temperatures.
+We also grouped each observation into a season (Winter, Spring, Summer, or Fall).
+
+There were 295 days with recorded water temperatures in 2013.
+These are the observations we can use for our analysis.
+
 ```{r}
+#| fig.showtext: true
+#| fig-width: 13
+#| fig-height: 6
 temps |>
   pivot_longer(c(air_temp, water_temp), names_to = "type", values_to = "temp") |>
   mutate(type = recode(type,
@@ -144,29 +153,59 @@ temps |>
             fontface = "bold", family = "Cabin") +
   labs(title = "Daily Average <span style='color:#D55E00'>Air</span> and <span style='color:#3D5A80'>Water</span> Temperature in 2013",
        subtitle = "Water follows air temperature, but smoother and a bit lagged. (dotted line = 32°F)",
+       caption = "Created by Shaylee O’Grady on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station",
        x = NULL, y = "Temperature (°F)", color = NULL) +
   theme_minimal(base_size = 14, base_family = "Cabin") +
   theme(plot.title = ggtext::element_markdown(family = "Outfit", face = "bold"),
+        plot.caption = element_text(size = 8, color = "grey60", hjust = 0),
         legend.position = "none",
         panel.grid.major.x = element_blank(),
         panel.grid.minor.x = element_blank())
 ```
 
+This graph shows the daily average temperature across 2013.
+The date by month runs along the bottom, and temperature in °F is up the side.
+
+The orange line is air temperature in the Twin Cities, the blue line is water temperature in River Lake, and the dotted line marks freezing (32°F).
+The water temperature follows the air temperature, but its line is smoother and lags a bit behind.
+That's because water holds onto heat, so it doesn't react to every warm or cold day.
+
+The gaps in the blue line are days when we're missing water data.
+
 ```{r}
 ggplot(temps, aes(x = air_temp, y = water_temp)) +
   geom_point(aes(color = season), size = 2.3, alpha = 0.85, na.rm = TRUE) +
   geom_smooth(method = "loess", se = FALSE, color = "black", na.rm = TRUE) +
-  scale_color_manual(values = c(Winter = "#3D5A80", Spring = "#81B29A",
-                                Summer = "#E07A5F", Fall = "#E9B44C")) +
+  scale_color_manual(values = c(Winter = "#0070B2", Spring = "#009E73",
+                                Summer = "#CC79A7", Fall = "#E69F00")) +
   labs(title = "Warmer air means warmer water, until winter hits freezing",
        subtitle = "Each point is one day in 2013. r = 0.92",
+       caption = "Created by Shaylee O’Grady on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station",
        x = "Daily average air temperature (°F)",
        y = "Daily average water temperature (°F)",
        color = "Season") +
-  theme_minimal(base_size = 14)
+  theme_minimal(base_size = 14) +
+  theme(plot.caption = element_text(size = 8, color = "grey60", hjust = 1))
 
 ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
 ```
+
+My second graph compares the two directly.
+Air temperature is along the bottom, water temperature is up the side, and each dot is one day, colored by season.
+
+There's a strong relationship, with a correlation of 0.92, but it isn't a straight line.
+When the air is below about 30°F, the water stays flat near freezing, because ice insulates the lake.
+Once the air rises above 30°F, the water warms steadily with it.
+
+There's also a seasonal pattern.
+At the same air temperature, spring days fall below the trend line because the water is still cold from winter, and fall days sit above it because the water is still holding summer heat.
+That's the same lag we saw in the first graph.
+
+*So air temperature strongly drives water temperature, just with a lag and a winter floor.*
+
+That matters for our big question because water temperature affects things like oxygen and algae, which makes it the link between weather and water quality.
+
+Next, we will explore our second sub-question.
 
 [How does rainfall impact water turbidity?]{.underline}
 
@@ -296,7 +335,9 @@ Spring appears to have a slightly negative relationship, which would be interest
 
 [What is the relationship between water temperature and dissolved oxygen variables in River Lake?]{.underline}
 
-First, the weather and water datasets were joined, aggregated to daily averages, and subsetted to the first six months of the year. Dissolved oxygen data is sparse for the second half of the year, so we decided to focus on the first six months since they had complete data. This allows us to see a more complete picture of any patterns or trends.
+First, the weather and water datasets were joined, aggregated to daily averages, and subsetted to the first six months of the year.
+Dissolved oxygen data is sparse for the second half of the year, so we decided to focus on the first six months since they had complete data.
+This allows us to see a more complete picture of any patterns or trends.
 
 ```{r}
 # load in datasets
@@ -326,7 +367,8 @@ weather_water <- water_PM5 |>
 dim(weather_water)
 ```
 
-Then, to explore the relationship between water temperature and dissolved oxygen saturation, we created a scatterplot of dissolved oxygen (DO) saturation vs water temperature, colored by the first 6 months of the year. On the scatterplot, the x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily DO saturation, in percentage. 
+Then, to explore the relationship between water temperature and dissolved oxygen saturation, we created a scatterplot of dissolved oxygen (DO) saturation vs water temperature, colored by the first 6 months of the year.
+On the scatterplot, the x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily DO saturation, in percentage.
 
 ```{r DO-sat}
 # mean daily ODO saturation vs. mean daily water temp
@@ -362,11 +404,16 @@ weather_water |>
 # ggsave("../figures/DO_sat_scatter.png", width = 8.5, height = 4.5, dpi = 300)
 ```
 
-It is well established that DO saturation tends to be higher at lower water temperatures; colder water can hold more oxygen. Interestingly, we see a positive relationship between the two variables, as well as saturation values above 100%, particularly in May and June. 
+It is well established that DO saturation tends to be higher at lower water temperatures; colder water can hold more oxygen.
+Interestingly, we see a positive relationship between the two variables, as well as saturation values above 100%, particularly in May and June.
 
-Seeing saturation values above 100% may seem like a sensor error. While some of these data points may be due to that, it may also be due to photosynthesis processes happening near the sensor’s location. Photosynthesis, of which oxygen is a byproduct, can contribute to saturation levels above 100%, so it is plausible that photosynthesis may be the reason for these high saturation values. This would especially make sense in the summer months, when plants are growing and photosynthesizing.
+Seeing saturation values above 100% may seem like a sensor error.
+While some of these data points may be due to that, it may also be due to photosynthesis processes happening near the sensor’s location.
+Photosynthesis, of which oxygen is a byproduct, can contribute to saturation levels above 100%, so it is plausible that photosynthesis may be the reason for these high saturation values.
+This would especially make sense in the summer months, when plants are growing and photosynthesizing.
 
-Next, to explore the relationship between water temperature and absolute DO, we created a additional scatterplot of absolute DO saturation vs water temperature, again colored by the first 6 months of the year. The x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily dissolved oxygen, in milligrams/liter.
+Next, to explore the relationship between water temperature and absolute DO, we created a additional scatterplot of absolute DO saturation vs water temperature, again colored by the first 6 months of the year.
+The x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily dissolved oxygen, in milligrams/liter.
 
 ```{r abs-DO}
 # mean daily ODO (mg/l) vs. mean daily water temp
@@ -403,10 +450,11 @@ weather_water |>
 # ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)
 ```
 
-As opposed to the previous plot, we see a negative relationship between water temperature and mean daily DO. This aligns with our expectations. 
+As opposed to the previous plot, we see a negative relationship between water temperature and mean daily DO.
+This aligns with our expectations.
 
-This pattern also further supports that photosynthesis may have played a role in causing the positive relationship between water temperature and DO saturation see in the previous scatterplot. Although the DO saturation is relatively higher in the summer months, the absolute DO values are relatively lower, suggesting that a third factor is causing the difference in trends.
-
+This pattern also further supports that photosynthesis may have played a role in causing the positive relationship between water temperature and DO saturation see in the previous scatterplot.
+Although the DO saturation is relatively higher in the summer months, the absolute DO values are relatively lower, suggesting that a third factor is causing the difference in trends.
 
 ***Conclusions/Big Picture***
 
@@ -428,15 +476,15 @@ We can see that all the variables we look at do appear to have relationships, so
 
 - Find data for additional years to look at temporal patterns
 
-
 ## Slide Presentation
-
 
 ## Video Explanation
 
 <h2>Weather & Water at the Ordway</h2>
 
 <video controls width="100%" style="max-width: 960px;">
-  <source src="videos/weather-water-ordway.mp4" type="video/mp4">
-  Your browser does not support this video.
+
+<source src="videos/weather-water-ordway.mp4" type="video/mp4">
+
+Your browser does not support this video.
 </video>
