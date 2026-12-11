@@ -1,5 +1,7 @@
 ---
 title: "Shaylee O'Grady"
+execute:
+  eval: false
 ---
 
 Your exploratory data analysis of the team datasets go here.
