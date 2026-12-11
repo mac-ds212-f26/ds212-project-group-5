@@ -77,6 +77,7 @@ library(tidyverse)
 library(dplyr)
 library(lubridate)
 library(showtext)
+library(sysfonts)
 
 font_add_google("Cabin")
 font_add_google("Outfit")
@@ -293,9 +294,119 @@ weather_water_turb %>%
 We can see that in the summer there were a few days with much higher precipitation and much higher turbidity, causing a positive relationship.
 Spring appears to have a slightly negative relationship, which would be interesting to explore, however the points all tend to be very clustered.
 
-[How does water level in the Mississippi River differ from that in River Lake?]{.underline}
+[What is the relationship between water temperature and dissolved oxygen variables in River Lake?]{.underline}
 
-\*Sophia insert info
+First, the weather and water datasets were joined, aggregated to daily averages, and subsetted to the first six months of the year. Dissolved oxygen data is sparse for the second half of the year, so we decided to focus on the first six months since they had complete data. This allows us to see a more complete picture of any patterns or trends.
+
+```{r}
+# load in datasets
+weather <- read_csv("../data/processed/weather1.csv")
+water <- read_csv("../data/processed/ordway_2013_water.csv")
+
+# rename temp_f to water_temp_f
+water <- water |> 
+  rename(water_temp_f = temp_f)
+
+# aggregate water data to daily averages; keep relevant variables
+water_PM5 <- water |> 
+  mutate(date = as_date(date_time)) |> 
+  select(-date_time) |> 
+  group_by(date) |> 
+  summarize(across(.cols = water_temp_f:level_m, \(x) mean(x, na.rm = TRUE), .names = "mean_{.col}"))
+
+# check dimensions
+dim(water_PM5)
+
+# join datasets by date
+weather_water <- water_PM5 |> 
+  inner_join(weather, by = join_by("date" == "Date")) |> 
+  mutate(month = month(date, label = TRUE))
+
+# check dimensions once joined
+dim(weather_water)
+```
+
+Then, to explore the relationship between water temperature and dissolved oxygen saturation, we created a scatterplot of dissolved oxygen (DO) saturation vs water temperature, colored by the first 6 months of the year. On the scatterplot, the x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily DO saturation, in percentage. 
+
+```{r DO-sat}
+# mean daily ODO saturation vs. mean daily water temp
+weather_water |> 
+  filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
+  ggplot(aes(y = mean_odo_sat_pct, x = mean_water_temp_f)) +
+  geom_point(aes(color = month), alpha = 0.75, size = 2.5) +
+  scale_color_viridis_d() +
+  labs(x = "Mean Daily Water Temp (ºF)",
+       y = "Mean Daily DO Saturation (%)",
+       title = "Dissolved Oxygen (DO) Saturation vs. Water Temp, Month",
+       subtitle = "Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis") +
+  theme_minimal() +
+  theme(plot.title = element_text(
+      family = "Outfit",
+      face = "bold",
+      margin = margin(b = 5)),
+      legend.title = element_blank(),
+      plot.subtitle = element_text(
+      family = "Outfit",
+      margin = margin(b = 15)),
+      panel.grid.minor = element_blank(),
+      axis.title.x = element_text(
+        family = "Cabin",
+        margin = margin(t = 12)),
+        axis.title.y = element_text(
+        family = "Cabin",
+        margin = margin(r = 10)),
+      axis.text = element_text(
+        family = "Cabin")
+      )
+
+# ggsave("../figures/DO_sat_scatter.png", width = 8.5, height = 4.5, dpi = 300)
+```
+
+It is well established that DO saturation tends to be higher at lower water temperatures; colder water can hold more oxygen. Interestingly, we see a positive relationship between the two variables, as well as saturation values above 100%, particularly in May and June. 
+
+Seeing saturation values above 100% may seem like a sensor error. While some of these data points may be due to that, it may also be due to photosynthesis processes happening near the sensor’s location. Photosynthesis, of which oxygen is a byproduct, can contribute to saturation levels above 100%, so it is plausible that photosynthesis may be the reason for these high saturation values. This would especially make sense in the summer months, when plants are growing and photosynthesizing.
+
+Next, to explore the relationship between water temperature and absolute DO, we created a additional scatterplot of absolute DO saturation vs water temperature, again colored by the first 6 months of the year. The x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily dissolved oxygen, in milligrams/liter.
+
+```{r abs-DO}
+# mean daily ODO (mg/l) vs. mean daily water temp
+weather_water |> 
+  filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
+  ggplot(aes(y = mean_odo_mg_l, x = mean_water_temp_f)) +
+  geom_point(aes(color = month), alpha = 0.75, size = 2.5) +
+  scale_color_viridis_d() +
+  labs(x = "Mean Daily Water Temp (ºF)",
+       y = "Mean Daily DO (mg/l)",
+       title = "Absolute Dissolved Oxygen (DO) vs. Water Temp and Month",
+       subtitle = "Negative relationship supports notion of photosynthesis in spring, summer months") +
+  theme_minimal() +
+  theme(plot.title = element_text(
+      family = "Outfit",
+      face = "bold",
+      margin = margin(b = 5)),
+      legend.title = element_blank(),
+      plot.subtitle = element_text(
+      family = "Outfit",
+      size = 11,
+      margin = margin(b = 17)),
+      panel.grid.minor = element_blank(),
+      axis.title.x = element_text(
+        family = "Cabin",
+        margin = margin(t = 12)),
+        axis.title.y = element_text(
+        family = "Cabin",
+        margin = margin(r = 10)),
+      axis.text = element_text(
+        family = "Cabin")
+      )
+
+# ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)
+```
+
+As opposed to the previous plot, we see a negative relationship between water temperature and mean daily DO. This aligns with our expectations. 
+
+This pattern also further supports that photosynthesis may have played a role in causing the positive relationship between water temperature and DO saturation see in the previous scatterplot. Although the DO saturation is relatively higher in the summer months, the absolute DO values are relatively lower, suggesting that a third factor is causing the difference in trends.
+
 
 ***Conclusions/Big Picture***
 
