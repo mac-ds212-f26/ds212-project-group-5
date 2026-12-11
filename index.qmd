@@ -3,6 +3,11 @@ title: "Ordway Weather"
 editor: 
   markdown: 
     wrap: sentence
+execute:
+  cache: true
+  echo: false
+  warning: false
+  error: false
 ---
 
 ***Motivation***
@@ -72,6 +77,11 @@ library(tidyverse)
 library(dplyr)
 library(lubridate)
 library(showtext)
+
+font_add_google("Cabin")
+font_add_google("Outfit")
+showtext_auto()
+
 library(ggtext)
 library(gt)
 ```
@@ -177,24 +187,25 @@ Merge the datsets together.
 weather <- weather %>%
   mutate(Date = as.Date(Date))
 
-weather_water <- inner_join(weather, water, by = "Date")
+weather_water_turb <- inner_join(weather, water, by = "Date")
 ```
 
 First a plot was created to explore the general relationship between rainfall and turbidity.
 
 ```{r}
-weather_water %>%
+weather_water_turb %>%
   
   filter(precip_in != 0) %>%
   
   ggplot(aes(x = precip_in, y = turb_ntu)) +
-  geom_point(color = "#E07A5F") +
+  geom_point(color = "#CC79A7") +
   geom_smooth(method = "lm", se = FALSE, color = "grey") +
   
   labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The Impact Precipitation has on Turbidity", subtitle = "There are 3 notable outliers", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station") +
   
   theme_minimal() +
-  theme(plot.title.position = "plot", plot.caption.position = "plot",
+  theme(panel.grid.minor = element_blank(),
+    plot.title.position = "plot", plot.caption.position = "plot",
     plot.title = element_text(family = "Outfit", face = "bold"), 
     plot.subtitle = element_text(family = "Cabin"),
     axis.text = element_text(family = "Cabin"),
@@ -209,7 +220,7 @@ Next, a boxplot was created to help determine more clear conclusions.
 Precipitation was split into 4 classes and then compared to turbidity.
 
 ```{r}
-weather_water %>%
+weather_water_turb %>%
   
   filter(!is.na(precip_in), !is.na(turb_ntu)) %>%
   
@@ -225,14 +236,15 @@ weather_water %>%
   ))) %>%
   
   ggplot(aes(x = rain_level, y = turb_ntu)) +
-  geom_boxplot(outlier.shape = NA, fill = "#E9B44C", color ="#3D5A80") +
+  geom_boxplot(outlier.shape = NA, fill = "#E69F00", color ="#0072B2") +
   labs(
     title = "Turbidity Across Precipitation Levels", subtitle = "Precipitation was split into 4 classes: None, Light, Moderate, and Heavy", y = "Turbidity (NTU)", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station") +
 
   coord_cartesian(ylim = c(0, 40)) +
   
   theme_minimal() +
-  theme(plot.title.position = "plot", plot.caption.position = "plot",
+  theme(panel.grid = element_blank(),
+    plot.title.position = "plot", plot.caption.position = "plot",
     plot.title = element_text(family = "Outfit", face = "bold"), 
     axis.title.y = element_text(family = "Cabin"), 
     axis.text = element_text(family = "Cabin"), 
@@ -241,10 +253,12 @@ weather_water %>%
     axis.title.x = element_blank())
 ```
 
+We can see that while all four categories have broad ranges, as the rain increases the mean turbidity tends to increase as well.
+
 Finally, a scatter plot was recreated to explore the impact that seasons have on the relationship between precipitation and turbidity.
 
 ```{r}
-weather_water %>%
+weather_water_turb %>%
   
   mutate(season = factor(case_when(
     month(Date) %in% c(12, 1, 2) ~ "Winter",
@@ -258,13 +272,14 @@ weather_water %>%
   facet_wrap(~ season) +
   geom_smooth(method = "lm", se = FALSE, color = "grey", linewidth = 0.5) +
   
-  scale_color_manual(values = c(Winter = "#3D5A80", Spring = "#81B29A",
-                                Summer = "#E07A5F", Fall = "#E9B44C")) +
+  scale_color_manual(values = c(Winter = "#0070B2", Spring = "#009E73",
+                                Summer = "#CC79A7", Fall = "#E69F00")) +
   
   labs(x = "Precipitation (in)", y = "Turbidity (ntu)", title = "The Impact Precipitation has on Turbidity by Season", subtitle = "Fall has fewer points due to missing data", caption = "Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR & Katherine Ordway Field Station", color = "Season") +
   
   theme_minimal() +
-  theme(plot.title.position = "plot", plot.caption.position = "plot",
+  theme(panel.grid.minor = element_blank(),
+        plot.title.position = "plot", plot.caption.position = "plot", legend.position = "none",
         plot.title = element_text(family = "Outfit", face = "bold"), 
         plot.subtitle = element_text(family = "Cabin"), 
         axis.title.y = element_text(family = "Cabin"), 
@@ -275,10 +290,42 @@ weather_water %>%
         plot.caption = element_text(family = "Cabin", hjust = 0, size = 5, color = "grey"))
 ```
 
+We can see that in the summer there were a few days with much higher precipitation and much higher turbidity, causing a positive relationship.
+Spring appears to have a slightly negative relationship, which would be interesting to explore, however the points all tend to be very clustered.
+
 [How does water level in the Mississippi River differ from that in River Lake?]{.underline}
 
 \*Sophia insert info
 
 ***Conclusions/Big Picture***
 
+We can see that all the variables we look at do appear to have relationships, some more significant than others.
+
 ***Limitations and Future Work***
+
+[Limitations]{.underline}
+
+- One year only of data (2013)
+
+- Weather data was from the Twin Cities location, not Ordway specifically
+
+- There were sensor gaps in our weather data in late summer and late fall
+
+[Future Work]{.underline}
+
+- Look into why various outliers occurred
+
+- Find data for additional years to look at temporal patterns
+
+
+## Slide Presentation
+
+
+## Video Explanation
+
+<h2>Weather & Water at the Ordway</h2>
+
+<video controls width="100%" style="max-width: 960px;">
+  <source src="videos/weather-water-ordway.mp4" type="video/mp4">
+  Your browser does not support this video.
+</video>
