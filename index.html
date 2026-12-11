@@ -434,7 +434,7 @@ cookieconsent.run({
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Weathering the Waters: Exploring the Relationship Between Weather and Water Quality in Minnesota</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">Weathering the Waters: Exploring the Relationship Between Weather and Water Quality in Minnesota</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
 </div>
 
 
@@ -496,9 +496,62 @@ cookieconsent.run({
 <p>After each dataset was individually cleaned, the two were merged together for analysis. In merging, the date and time variable had to be adjusted as they were classified as two separate types prior.</p>
 <p><strong><em>Data Insights</em></strong></p>
 <p>The follow packages were used to complete analysis:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="fu">library</span>(showtext)</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="fu">library</span>(sysfonts)</span>
+<span id="cb1-6"><a href="#cb1-6"></a></span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="fu">font_add_google</span>(<span class="st">"Cabin"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8"></a><span class="fu">font_add_google</span>(<span class="st">"Outfit"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9"></a><span class="fu">showtext_auto</span>()</span>
+<span id="cb1-10"><a href="#cb1-10"></a></span>
+<span id="cb1-11"><a href="#cb1-11"></a><span class="fu">library</span>(ggtext)</span>
+<span id="cb1-12"><a href="#cb1-12"></a><span class="fu">library</span>(gt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <p>The data was loaded in as the following:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a>water <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/processed/ordway_2013_water.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2"></a>weather <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/processed/weather1.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <p><u>How does air temperature relate to water temperature?</u></p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb3-2"><a href="#cb3-2"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">mdy_hm</span>(date_time))</span>
+<span id="cb3-3"><a href="#cb3-3"></a></span>
+<span id="cb3-4"><a href="#cb3-4"></a>water_daily <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7"></a>  <span class="fu">summarize</span>(<span class="at">water_temp =</span> <span class="fu">mean</span>(temp_f, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8"></a>  <span class="fu">mutate</span>(<span class="at">water_temp =</span> <span class="fu">ifelse</span>(<span class="fu">is.nan</span>(water_temp), <span class="cn">NA</span>, water_temp))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a>temps <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">ymd</span>(Date)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3"></a>  <span class="fu">select</span>(date, <span class="at">air_temp =</span> average_temp) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4"></a>  <span class="fu">left_join</span>(water_daily, <span class="at">by =</span> <span class="st">"date"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5"></a>  <span class="fu">mutate</span>(<span class="at">season =</span> <span class="fu">case_when</span>(</span>
+<span id="cb4-6"><a href="#cb4-6"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Winter"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>         <span class="sc">~</span> <span class="st">"Spring"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>         <span class="sc">~</span> <span class="st">"Summer"</span>,</span>
+<span id="cb4-9"><a href="#cb4-9"></a>    <span class="cn">TRUE</span>                         <span class="sc">~</span> <span class="st">"Fall"</span></span>
+<span id="cb4-10"><a href="#cb4-10"></a>  ),</span>
+<span id="cb4-11"><a href="#cb4-11"></a>  <span class="at">season =</span> <span class="fu">factor</span>(season, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Winter"</span>, <span class="st">"Spring"</span>, <span class="st">"Summer"</span>, <span class="st">"Fall"</span>)))</span>
+<span id="cb4-12"><a href="#cb4-12"></a></span>
+<span id="cb4-13"><a href="#cb4-13"></a><span class="fu">head</span>(temps)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-stdout">
 <pre><code>        date air_temp water_temp season
 1 2013-01-01      7.5   34.64500 Winter
@@ -508,6 +561,11 @@ cookieconsent.run({
 5 2013-01-05     18.0   34.35563 Winter
 6 2013-01-06     17.0   34.36979 Winter</code></pre>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a><span class="co"># Days with both air and water temperature (should be 295)</span></span>
+<span id="cb6-2"><a href="#cb6-2"></a><span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(temps<span class="sc">$</span>water_temp))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 295</code></pre>
 </div>
@@ -515,6 +573,34 @@ cookieconsent.run({
 <p>We combined the weather and water-quality data sets using the date so we could compare daily air and water temperatures. We also grouped each observation into a season (Winter, Spring, Summer, or Fall).</p>
 <p>There were 295 days with recorded water temperatures in 2013. These are the observations we can use for our analysis.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a>temps <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(air_temp, water_temp), <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"temp"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="fu">recode</span>(type,</span>
+<span id="cb8-4"><a href="#cb8-4"></a>                       <span class="at">air_temp =</span> <span class="st">"Air (Twin Cities)"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5"></a>                       <span class="at">water_temp =</span> <span class="st">"Water (River Lake)"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> temp, <span class="at">color =</span> type)) <span class="sc">+</span></span>
+<span id="cb8-7"><a href="#cb8-7"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">32</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"gray50"</span>) <span class="sc">+</span></span>
+<span id="cb8-8"><a href="#cb8-8"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb8-9"><a href="#cb8-9"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Air (Twin Cities)"</span> <span class="ot">=</span> <span class="st">"#D55E00"</span>,</span>
+<span id="cb8-10"><a href="#cb8-10"></a>                                <span class="st">"Water (River Lake)"</span> <span class="ot">=</span> <span class="st">"#3D5A80"</span>)) <span class="sc">+</span></span>
+<span id="cb8-11"><a href="#cb8-11"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"1 month"</span>, <span class="at">date_labels =</span> <span class="st">"%b"</span>,</span>
+<span id="cb8-12"><a href="#cb8-12"></a>               <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.15</span>))) <span class="sc">+</span></span>
+<span id="cb8-13"><a href="#cb8-13"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> \(d) d <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(temp)) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(type) <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(date, <span class="at">n =</span> <span class="dv">1</span>),</span>
+<span id="cb8-14"><a href="#cb8-14"></a>            <span class="fu">aes</span>(<span class="at">label =</span> type), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">nudge_x =</span> <span class="dv">5</span>, <span class="at">size =</span> <span class="fl">4.5</span>,</span>
+<span id="cb8-15"><a href="#cb8-15"></a>            <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
+<span id="cb8-16"><a href="#cb8-16"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Daily Average &lt;span style='color:#D55E00'&gt;Air&lt;/span&gt; and &lt;span style='color:#3D5A80'&gt;Water&lt;/span&gt; Temperature in 2013"</span>,</span>
+<span id="cb8-17"><a href="#cb8-17"></a>       <span class="at">subtitle =</span> <span class="st">"Water follows air temperature, but smoother and a bit lagged. (dotted line = 32°F)"</span>,</span>
+<span id="cb8-18"><a href="#cb8-18"></a>       <span class="at">caption =</span> <span class="st">"Created by Shaylee O’Grady on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>,</span>
+<span id="cb8-19"><a href="#cb8-19"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">color =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb8-20"><a href="#cb8-20"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>, <span class="at">base_family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
+<span id="cb8-21"><a href="#cb8-21"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> ggtext<span class="sc">::</span><span class="fu">element_markdown</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb8-22"><a href="#cb8-22"></a>        <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">8</span>, <span class="at">color =</span> <span class="st">"grey60"</span>, <span class="at">hjust =</span> <span class="dv">0</span>),</span>
+<span id="cb8-23"><a href="#cb8-23"></a>        <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb8-24"><a href="#cb8-24"></a>        <span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb8-25"><a href="#cb8-25"></a>        <span class="at">panel.grid.minor.x =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -527,6 +613,22 @@ cookieconsent.run({
 <p>The orange line is air temperature in the Twin Cities, the blue line is water temperature in River Lake, and the dotted line marks freezing (32°F). The water temperature follows the air temperature, but its line is smoother and lags a bit behind. That’s because water holds onto heat, so it doesn’t react to every warm or cold day.</p>
 <p>The gaps in the blue line are days when we’re missing water data.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1"></a><span class="fu">ggplot</span>(temps, <span class="fu">aes</span>(<span class="at">x =</span> air_temp, <span class="at">y =</span> water_temp)) <span class="sc">+</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> season), <span class="at">size =</span> <span class="fl">2.3</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb9-3"><a href="#cb9-3"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb9-4"><a href="#cb9-4"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Winter =</span> <span class="st">"#0070B2"</span>, <span class="at">Spring =</span> <span class="st">"#009E73"</span>,</span>
+<span id="cb9-5"><a href="#cb9-5"></a>                                <span class="at">Summer =</span> <span class="st">"#CC79A7"</span>, <span class="at">Fall =</span> <span class="st">"#E69F00"</span>)) <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Warmer air means warmer water, until winter hits freezing"</span>,</span>
+<span id="cb9-7"><a href="#cb9-7"></a>       <span class="at">subtitle =</span> <span class="st">"Each point is one day in 2013. r = 0.92"</span>,</span>
+<span id="cb9-8"><a href="#cb9-8"></a>       <span class="at">caption =</span> <span class="st">"Created by Shaylee O’Grady on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>,</span>
+<span id="cb9-9"><a href="#cb9-9"></a>       <span class="at">x =</span> <span class="st">"Daily average air temperature (°F)"</span>,</span>
+<span id="cb9-10"><a href="#cb9-10"></a>       <span class="at">y =</span> <span class="st">"Daily average water temperature (°F)"</span>,</span>
+<span id="cb9-11"><a href="#cb9-11"></a>       <span class="at">color =</span> <span class="st">"Season"</span>) <span class="sc">+</span></span>
+<span id="cb9-12"><a href="#cb9-12"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>) <span class="sc">+</span></span>
+<span id="cb9-13"><a href="#cb9-13"></a>  <span class="fu">theme</span>(<span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">8</span>, <span class="at">color =</span> <span class="st">"grey60"</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -534,6 +636,10 @@ cookieconsent.run({
 </figure>
 </div>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a><span class="fu">ggsave</span>(<span class="st">"visual2_scatter.png"</span>, <span class="at">width =</span> <span class="fl">8.5</span>, <span class="at">height =</span> <span class="fl">6.5</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <p>My second graph compares the two directly. Air temperature is along the bottom, water temperature is up the side, and each dot is one day, colored by season.</p>
 <p>There’s a strong relationship, with a correlation of 0.92, but it isn’t a straight line. When the air is below about 30°F, the water stays flat near freezing, because ice insulates the lake. Once the air rises above 30°F, the water warms steadily with it.</p>
@@ -544,9 +650,49 @@ cookieconsent.run({
 <p><u>How does rainfall impact water turbidity?</u></p>
 <p>The data for this section was cleaned in the following order:</p>
 <p>Merge all data in the water dataset from the same days to only have one entry for each variable.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1"></a>water <span class="ot">&lt;-</span> water <span class="sc">%&gt;%</span></span>
+<span id="cb11-2"><a href="#cb11-2"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">as_date</span>(<span class="fu">ymd_hms</span>(date_time))) <span class="sc">%&gt;%</span></span>
+<span id="cb11-3"><a href="#cb11-3"></a>  <span class="fu">group_by</span>(Date) <span class="sc">%&gt;%</span></span>
+<span id="cb11-4"><a href="#cb11-4"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb11-5"><a href="#cb11-5"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <p>Merge the datsets together.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1"></a>weather <span class="ot">&lt;-</span> weather <span class="sc">%&gt;%</span></span>
+<span id="cb12-2"><a href="#cb12-2"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">as.Date</span>(Date))</span>
+<span id="cb12-3"><a href="#cb12-3"></a></span>
+<span id="cb12-4"><a href="#cb12-4"></a>weather_water_turb <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(weather, water, <span class="at">by =</span> <span class="st">"Date"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <p>First a plot was created to explore the general relationship between rainfall and turbidity.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a>  </span>
+<span id="cb13-3"><a href="#cb13-3"></a>  <span class="fu">filter</span>(precip_in <span class="sc">!=</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-4"><a href="#cb13-4"></a>  </span>
+<span id="cb13-5"><a href="#cb13-5"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> precip_in, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
+<span id="cb13-6"><a href="#cb13-6"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"#CC79A7"</span>) <span class="sc">+</span></span>
+<span id="cb13-7"><a href="#cb13-7"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
+<span id="cb13-8"><a href="#cb13-8"></a>  </span>
+<span id="cb13-9"><a href="#cb13-9"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Precipitation (in)"</span>, <span class="at">y =</span> <span class="st">"Turbidity (ntu)"</span>, <span class="at">title =</span> <span class="st">"The Impact Precipitation has on Turbidity"</span>, <span class="at">subtitle =</span> <span class="st">"There are 3 notable outliers"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>) <span class="sc">+</span></span>
+<span id="cb13-10"><a href="#cb13-10"></a>  </span>
+<span id="cb13-11"><a href="#cb13-11"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb13-12"><a href="#cb13-12"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb13-13"><a href="#cb13-13"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>,</span>
+<span id="cb13-14"><a href="#cb13-14"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
+<span id="cb13-15"><a href="#cb13-15"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb13-16"><a href="#cb13-16"></a>    <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb13-17"><a href="#cb13-17"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>)</span>
+<span id="cb13-18"><a href="#cb13-18"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -558,6 +704,40 @@ cookieconsent.run({
 <p>This plot showed a very weak, positive, linear relationship. Additionally it was seen that there were 3 outliers.</p>
 <p>Next, a boxplot was created to help determine more clear conclusions. Precipitation was split into 4 classes and then compared to turbidity.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
+<span id="cb14-2"><a href="#cb14-2"></a>  </span>
+<span id="cb14-3"><a href="#cb14-3"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(precip_in), <span class="sc">!</span><span class="fu">is.na</span>(turb_ntu)) <span class="sc">%&gt;%</span></span>
+<span id="cb14-4"><a href="#cb14-4"></a>  </span>
+<span id="cb14-5"><a href="#cb14-5"></a>  <span class="fu">mutate</span>(<span class="at">rain_level =</span> <span class="fu">case_when</span>(</span>
+<span id="cb14-6"><a href="#cb14-6"></a>    precip_in <span class="sc">==</span> <span class="dv">0</span>      <span class="sc">~</span> <span class="st">"None (0 in)"</span>,</span>
+<span id="cb14-7"><a href="#cb14-7"></a>    precip_in <span class="sc">&lt;=</span> <span class="fl">0.25</span>   <span class="sc">~</span> <span class="st">"Light (0.01–0.25 in)"</span>,</span>
+<span id="cb14-8"><a href="#cb14-8"></a>    precip_in <span class="sc">&lt;=</span> <span class="fl">0.75</span>   <span class="sc">~</span> <span class="st">"Moderate (0.26–0.75 in)"</span>,</span>
+<span id="cb14-9"><a href="#cb14-9"></a>    <span class="cn">TRUE</span>             <span class="sc">~</span> <span class="st">"Heavy (&gt; 0.75 in)"</span></span>
+<span id="cb14-10"><a href="#cb14-10"></a>  ),</span>
+<span id="cb14-11"><a href="#cb14-11"></a>  </span>
+<span id="cb14-12"><a href="#cb14-12"></a>  <span class="at">rain_level =</span> <span class="fu">factor</span>(rain_level, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb14-13"><a href="#cb14-13"></a>    <span class="st">"None (0 in)"</span>, <span class="st">"Light (0.01–0.25 in)"</span>, <span class="st">"Moderate (0.26–0.75 in)"</span>, <span class="st">"Heavy (&gt; 0.75 in)"</span></span>
+<span id="cb14-14"><a href="#cb14-14"></a>  ))) <span class="sc">%&gt;%</span></span>
+<span id="cb14-15"><a href="#cb14-15"></a>  </span>
+<span id="cb14-16"><a href="#cb14-16"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rain_level, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
+<span id="cb14-17"><a href="#cb14-17"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.shape =</span> <span class="cn">NA</span>, <span class="at">fill =</span> <span class="st">"#E69F00"</span>, <span class="at">color =</span><span class="st">"#0072B2"</span>) <span class="sc">+</span></span>
+<span id="cb14-18"><a href="#cb14-18"></a>  <span class="fu">labs</span>(</span>
+<span id="cb14-19"><a href="#cb14-19"></a>    <span class="at">title =</span> <span class="st">"Turbidity Across Precipitation Levels"</span>, <span class="at">subtitle =</span> <span class="st">"Precipitation was split into 4 classes: None, Light, Moderate, and Heavy"</span>, <span class="at">y =</span> <span class="st">"Turbidity (NTU)"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>) <span class="sc">+</span></span>
+<span id="cb14-20"><a href="#cb14-20"></a></span>
+<span id="cb14-21"><a href="#cb14-21"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">40</span>)) <span class="sc">+</span></span>
+<span id="cb14-22"><a href="#cb14-22"></a>  </span>
+<span id="cb14-23"><a href="#cb14-23"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb14-24"><a href="#cb14-24"></a>  <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb14-25"><a href="#cb14-25"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>,</span>
+<span id="cb14-26"><a href="#cb14-26"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
+<span id="cb14-27"><a href="#cb14-27"></a>    <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb14-28"><a href="#cb14-28"></a>    <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb14-29"><a href="#cb14-29"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb14-30"><a href="#cb14-30"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>),</span>
+<span id="cb14-31"><a href="#cb14-31"></a>    <span class="at">axis.title.x =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -569,6 +749,39 @@ cookieconsent.run({
 <p>We can see that while all four categories have broad ranges, as the rain increases the mean turbidity tends to increase as well.</p>
 <p>Finally, a scatter plot was recreated to explore the impact that seasons have on the relationship between precipitation and turbidity.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
+<span id="cb15-2"><a href="#cb15-2"></a>  </span>
+<span id="cb15-3"><a href="#cb15-3"></a>  <span class="fu">mutate</span>(<span class="at">season =</span> <span class="fu">factor</span>(<span class="fu">case_when</span>(</span>
+<span id="cb15-4"><a href="#cb15-4"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Winter"</span>,</span>
+<span id="cb15-5"><a href="#cb15-5"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>         <span class="sc">~</span> <span class="st">"Spring"</span>,</span>
+<span id="cb15-6"><a href="#cb15-6"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>         <span class="sc">~</span> <span class="st">"Summer"</span>,</span>
+<span id="cb15-7"><a href="#cb15-7"></a>    <span class="cn">TRUE</span>                         <span class="sc">~</span> <span class="st">"Fall"</span></span>
+<span id="cb15-8"><a href="#cb15-8"></a>  ), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Winter"</span>, <span class="st">"Spring"</span>, <span class="st">"Summer"</span>, <span class="st">"Fall"</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb15-9"><a href="#cb15-9"></a>  </span>
+<span id="cb15-10"><a href="#cb15-10"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> precip_in, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
+<span id="cb15-11"><a href="#cb15-11"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> season)) <span class="sc">+</span></span>
+<span id="cb15-12"><a href="#cb15-12"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> season) <span class="sc">+</span></span>
+<span id="cb15-13"><a href="#cb15-13"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"grey"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb15-14"><a href="#cb15-14"></a>  </span>
+<span id="cb15-15"><a href="#cb15-15"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Winter =</span> <span class="st">"#0070B2"</span>, <span class="at">Spring =</span> <span class="st">"#009E73"</span>,</span>
+<span id="cb15-16"><a href="#cb15-16"></a>                                <span class="at">Summer =</span> <span class="st">"#CC79A7"</span>, <span class="at">Fall =</span> <span class="st">"#E69F00"</span>)) <span class="sc">+</span></span>
+<span id="cb15-17"><a href="#cb15-17"></a>  </span>
+<span id="cb15-18"><a href="#cb15-18"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Precipitation (in)"</span>, <span class="at">y =</span> <span class="st">"Turbidity (ntu)"</span>, <span class="at">title =</span> <span class="st">"The Impact Precipitation has on Turbidity by Season"</span>, <span class="at">subtitle =</span> <span class="st">"Fall has fewer points due to missing data"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>, <span class="at">color =</span> <span class="st">"Season"</span>) <span class="sc">+</span></span>
+<span id="cb15-19"><a href="#cb15-19"></a>  </span>
+<span id="cb15-20"><a href="#cb15-20"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb15-21"><a href="#cb15-21"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb15-22"><a href="#cb15-22"></a>        <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>, <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb15-23"><a href="#cb15-23"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
+<span id="cb15-24"><a href="#cb15-24"></a>        <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb15-25"><a href="#cb15-25"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb15-26"><a href="#cb15-26"></a>        <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb15-27"><a href="#cb15-27"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb15-28"><a href="#cb15-28"></a>        <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb15-29"><a href="#cb15-29"></a>        <span class="at">legend.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb15-30"><a href="#cb15-30"></a>        <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -581,15 +794,77 @@ cookieconsent.run({
 <p><u>What is the relationship between water temperature and dissolved oxygen variables in River Lake?</u></p>
 <p>First, the weather and water datasets were joined, aggregated to daily averages, and subsetted to the first six months of the year. Dissolved oxygen data is sparse for the second half of the year, so we decided to focus on the first six months since they had complete data. This allows us to see a more complete picture of any patterns or trends.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1"></a><span class="co"># load in datasets</span></span>
+<span id="cb16-2"><a href="#cb16-2"></a>weather <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/processed/weather1.csv"</span>)</span>
+<span id="cb16-3"><a href="#cb16-3"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/processed/ordway_2013_water.csv"</span>)</span>
+<span id="cb16-4"><a href="#cb16-4"></a></span>
+<span id="cb16-5"><a href="#cb16-5"></a><span class="co"># rename temp_f to water_temp_f</span></span>
+<span id="cb16-6"><a href="#cb16-6"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb16-7"><a href="#cb16-7"></a>  <span class="fu">rename</span>(<span class="at">water_temp_f =</span> temp_f)</span>
+<span id="cb16-8"><a href="#cb16-8"></a></span>
+<span id="cb16-9"><a href="#cb16-9"></a><span class="co"># aggregate water data to daily averages; keep relevant variables</span></span>
+<span id="cb16-10"><a href="#cb16-10"></a>water_PM5 <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb16-11"><a href="#cb16-11"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span> </span>
+<span id="cb16-12"><a href="#cb16-12"></a>  <span class="fu">select</span>(<span class="sc">-</span>date_time) <span class="sc">|&gt;</span> </span>
+<span id="cb16-13"><a href="#cb16-13"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span> </span>
+<span id="cb16-14"><a href="#cb16-14"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="at">.cols =</span> water_temp_f<span class="sc">:</span>level_m, \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.names =</span> <span class="st">"mean_{.col}"</span>))</span>
+<span id="cb16-15"><a href="#cb16-15"></a></span>
+<span id="cb16-16"><a href="#cb16-16"></a><span class="co"># check dimensions</span></span>
+<span id="cb16-17"><a href="#cb16-17"></a><span class="fu">dim</span>(water_PM5)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 1 9</code></pre>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1"></a><span class="co"># join datasets by date</span></span>
+<span id="cb18-2"><a href="#cb18-2"></a>weather_water <span class="ot">&lt;-</span> water_PM5 <span class="sc">|&gt;</span> </span>
+<span id="cb18-3"><a href="#cb18-3"></a>  <span class="fu">inner_join</span>(weather, <span class="at">by =</span> <span class="fu">join_by</span>(<span class="st">"date"</span> <span class="sc">==</span> <span class="st">"Date"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb18-4"><a href="#cb18-4"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(date, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb18-5"><a href="#cb18-5"></a></span>
+<span id="cb18-6"><a href="#cb18-6"></a><span class="co"># check dimensions once joined</span></span>
+<span id="cb18-7"><a href="#cb18-7"></a><span class="fu">dim</span>(weather_water)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1]  0 16</code></pre>
 </div>
 </div>
 <p>Then, to explore the relationship between water temperature and dissolved oxygen saturation, we created a scatterplot of dissolved oxygen (DO) saturation vs water temperature, colored by the first 6 months of the year. On the scatterplot, the x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily DO saturation, in percentage.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1"></a><span class="co"># mean daily ODO saturation vs. mean daily water temp</span></span>
+<span id="cb20-2"><a href="#cb20-2"></a>weather_water <span class="sc">|&gt;</span> </span>
+<span id="cb20-3"><a href="#cb20-3"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb20-4"><a href="#cb20-4"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_sat_pct, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
+<span id="cb20-5"><a href="#cb20-5"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb20-6"><a href="#cb20-6"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb20-7"><a href="#cb20-7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
+<span id="cb20-8"><a href="#cb20-8"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO Saturation (%)"</span>,</span>
+<span id="cb20-9"><a href="#cb20-9"></a>       <span class="at">title =</span> <span class="st">"Dissolved Oxygen (DO) Saturation vs. Water Temp, Month"</span>,</span>
+<span id="cb20-10"><a href="#cb20-10"></a>       <span class="at">subtitle =</span> <span class="st">"Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis"</span>) <span class="sc">+</span></span>
+<span id="cb20-11"><a href="#cb20-11"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb20-12"><a href="#cb20-12"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb20-13"><a href="#cb20-13"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb20-14"><a href="#cb20-14"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
+<span id="cb20-15"><a href="#cb20-15"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
+<span id="cb20-16"><a href="#cb20-16"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb20-17"><a href="#cb20-17"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb20-18"><a href="#cb20-18"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb20-19"><a href="#cb20-19"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">15</span>)),</span>
+<span id="cb20-20"><a href="#cb20-20"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb20-21"><a href="#cb20-21"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb20-22"><a href="#cb20-22"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb20-23"><a href="#cb20-23"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
+<span id="cb20-24"><a href="#cb20-24"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb20-25"><a href="#cb20-25"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb20-26"><a href="#cb20-26"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
+<span id="cb20-27"><a href="#cb20-27"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb20-28"><a href="#cb20-28"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
+<span id="cb20-29"><a href="#cb20-29"></a>      )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -597,11 +872,48 @@ cookieconsent.run({
 </figure>
 </div>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1"></a><span class="co"># ggsave("../figures/DO_sat_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <p>It is well established that DO saturation tends to be higher at lower water temperatures; colder water can hold more oxygen. Interestingly, we see a positive relationship between the two variables, as well as saturation values above 100%, particularly in May and June.</p>
 <p>Seeing saturation values above 100% may seem like a sensor error. While some of these data points may be due to that, it may also be due to photosynthesis processes happening near the sensor’s location. Photosynthesis, of which oxygen is a byproduct, can contribute to saturation levels above 100%, so it is plausible that photosynthesis may be the reason for these high saturation values. This would especially make sense in the summer months, when plants are growing and photosynthesizing.</p>
 <p>Next, to explore the relationship between water temperature and absolute DO, we created a additional scatterplot of absolute DO saturation vs water temperature, again colored by the first 6 months of the year. The x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily dissolved oxygen, in milligrams/liter.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1"></a><span class="co"># mean daily ODO (mg/l) vs. mean daily water temp</span></span>
+<span id="cb22-2"><a href="#cb22-2"></a>weather_water <span class="sc">|&gt;</span> </span>
+<span id="cb22-3"><a href="#cb22-3"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb22-4"><a href="#cb22-4"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_mg_l, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
+<span id="cb22-5"><a href="#cb22-5"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb22-6"><a href="#cb22-6"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb22-7"><a href="#cb22-7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
+<span id="cb22-8"><a href="#cb22-8"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO (mg/l)"</span>,</span>
+<span id="cb22-9"><a href="#cb22-9"></a>       <span class="at">title =</span> <span class="st">"Absolute Dissolved Oxygen (DO) vs. Water Temp and Month"</span>,</span>
+<span id="cb22-10"><a href="#cb22-10"></a>       <span class="at">subtitle =</span> <span class="st">"Negative relationship supports notion of photosynthesis in spring, summer months"</span>) <span class="sc">+</span></span>
+<span id="cb22-11"><a href="#cb22-11"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb22-12"><a href="#cb22-12"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb22-13"><a href="#cb22-13"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb22-14"><a href="#cb22-14"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
+<span id="cb22-15"><a href="#cb22-15"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
+<span id="cb22-16"><a href="#cb22-16"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb22-17"><a href="#cb22-17"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb22-18"><a href="#cb22-18"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb22-19"><a href="#cb22-19"></a>      <span class="at">size =</span> <span class="dv">11</span>,</span>
+<span id="cb22-20"><a href="#cb22-20"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">17</span>)),</span>
+<span id="cb22-21"><a href="#cb22-21"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb22-22"><a href="#cb22-22"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb22-23"><a href="#cb22-23"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb22-24"><a href="#cb22-24"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
+<span id="cb22-25"><a href="#cb22-25"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb22-26"><a href="#cb22-26"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb22-27"><a href="#cb22-27"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
+<span id="cb22-28"><a href="#cb22-28"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb22-29"><a href="#cb22-29"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
+<span id="cb22-30"><a href="#cb22-30"></a>      )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -609,6 +921,10 @@ cookieconsent.run({
 </figure>
 </div>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1"></a><span class="co"># ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <p>As opposed to the previous plot, we see a negative relationship between water temperature and mean daily DO. This aligns with our expectations.</p>
 <p>This pattern also further supports that photosynthesis may have played a role in causing the positive relationship between water temperature and DO saturation see in the previous scatterplot. Although the DO saturation is relatively higher in the summer months, the absolute DO values are relatively lower, suggesting that a third factor is causing the difference in trends.</p>
@@ -1122,496 +1438,496 @@ Weather &amp; Water at the Ordway
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1"></a><span class="co">---</span></span>
-<span id="cb5-2"><a href="#cb5-2"></a><span class="an">title:</span><span class="co"> "Ordway Weather"</span></span>
-<span id="cb5-3"><a href="#cb5-3"></a><span class="an">editor:</span><span class="co"> </span></span>
-<span id="cb5-4"><a href="#cb5-4"></a><span class="co">  markdown: </span></span>
-<span id="cb5-5"><a href="#cb5-5"></a><span class="co">    wrap: sentence</span></span>
-<span id="cb5-6"><a href="#cb5-6"></a><span class="an">execute:</span></span>
-<span id="cb5-7"><a href="#cb5-7"></a><span class="co">  cache: true</span></span>
-<span id="cb5-8"><a href="#cb5-8"></a><span class="co">  echo: false</span></span>
-<span id="cb5-9"><a href="#cb5-9"></a><span class="co">  warning: false</span></span>
-<span id="cb5-10"><a href="#cb5-10"></a><span class="co">  error: false</span></span>
-<span id="cb5-11"><a href="#cb5-11"></a><span class="co">---</span></span>
-<span id="cb5-12"><a href="#cb5-12"></a></span>
-<span id="cb5-13"><a href="#cb5-13"></a>***Motivation***</span>
-<span id="cb5-14"><a href="#cb5-14"></a></span>
-<span id="cb5-15"><a href="#cb5-15"></a>As college students in Minnesota, we are experiencing first hand the impacts of climate change.</span>
-<span id="cb5-16"><a href="#cb5-16"></a>This year has already broken records in the latest first snowfall, and there have been insanely warm temperatures this fall.</span>
-<span id="cb5-17"><a href="#cb5-17"></a>This brings us to our interest in the connections between weather and water quality in Minnesota, specifically looking at the Ordway Field Station, an area special to many in the Macalester community.</span>
-<span id="cb5-18"><a href="#cb5-18"></a></span>
-<span id="cb5-19"><a href="#cb5-19"></a>***Research Questions***</span>
-<span id="cb5-20"><a href="#cb5-20"></a></span>
-<span id="cb5-21"><a href="#cb5-21"></a>Our research questions for this project are the following:</span>
-<span id="cb5-22"><a href="#cb5-22"></a></span>
-<span id="cb5-23"><a href="#cb5-23"></a><span class="ss">- </span>How does air temperature relate to water temperature?</span>
-<span id="cb5-24"><a href="#cb5-24"></a></span>
-<span id="cb5-25"><a href="#cb5-25"></a><span class="ss">- </span>How does rainfall impact water turbidity?</span>
-<span id="cb5-26"><a href="#cb5-26"></a></span>
-<span id="cb5-27"><a href="#cb5-27"></a><span class="ss">- </span>How does water level in the Mississippi River differ from that in River Lake?</span>
-<span id="cb5-28"><a href="#cb5-28"></a></span>
-<span id="cb5-29"><a href="#cb5-29"></a>***Background***</span>
-<span id="cb5-30"><a href="#cb5-30"></a></span>
-<span id="cb5-31"><a href="#cb5-31"></a>Firstly, we need our audience to understand our study area.</span>
-<span id="cb5-32"><a href="#cb5-32"></a>River Lake is not necessarily a lake or a river by definition, instead it is more of an inlet alongside the Mississippi River that is on the Ordway property.</span>
-<span id="cb5-33"><a href="#cb5-33"></a></span>
-<span id="cb5-34"><a href="#cb5-34"></a><span class="dt">&lt;</span><span class="kw">img</span><span class="ot"> src</span><span class="op">=</span><span class="st">"</span><span class="dv">&amp;apos;</span><span class="st">RiverLakeMap.png</span><span class="dv">&amp;apos;</span><span class="st">"</span><span class="ot"> height</span><span class="op">=</span><span class="st">"500px"</span><span class="dt">/&gt;</span></span>
-<span id="cb5-35"><a href="#cb5-35"></a></span>
-<span id="cb5-36"><a href="#cb5-36"></a>Next, we need to explain the variables that we will be using.</span>
-<span id="cb5-37"><a href="#cb5-37"></a></span>
-<span id="cb5-38"><a href="#cb5-38"></a>The following variables will be used in our research:</span>
-<span id="cb5-39"><a href="#cb5-39"></a></span>
-<span id="cb5-40"><a href="#cb5-40"></a><span class="co">[</span><span class="ot">From the Ordway Weather and Water dataset</span><span class="co">]</span>{.underline}</span>
-<span id="cb5-41"><a href="#cb5-41"></a></span>
-<span id="cb5-42"><a href="#cb5-42"></a><span class="ss">- </span>Temp F → The temperature of the water in River Lake (Fahrenheit).</span>
-<span id="cb5-43"><a href="#cb5-43"></a></span>
-<span id="cb5-44"><a href="#cb5-44"></a><span class="ss">- </span>Turb+ NTU+ → The average turbidity, or clarity of water.</span>
-<span id="cb5-45"><a href="#cb5-45"></a>  Turbidity measures how much light is being scattered/blocked as it is moving through the water (NTU).</span>
-<span id="cb5-46"><a href="#cb5-46"></a></span>
-<span id="cb5-47"><a href="#cb5-47"></a><span class="ss">- </span>ODOSat% → The optical dissolved oxygen saturation in the water (%).</span>
-<span id="cb5-48"><a href="#cb5-48"></a></span>
-<span id="cb5-49"><a href="#cb5-49"></a><span class="co">[</span><span class="ot">From the Twin Cities, Minnesota DNR dataset</span><span class="co">]</span>{.underline}</span>
-<span id="cb5-50"><a href="#cb5-50"></a></span>
-<span id="cb5-51"><a href="#cb5-51"></a><span class="ss">- </span>Average Temp → The daily average temperature of the air (Fahrenheit).</span>
-<span id="cb5-52"><a href="#cb5-52"></a><span class="ss">- </span>Precip In → The amount of precipitation (Inches).</span>
-<span id="cb5-53"><a href="#cb5-53"></a></span>
-<span id="cb5-54"><a href="#cb5-54"></a>***Data Collection***</span>
-<span id="cb5-55"><a href="#cb5-55"></a></span>
-<span id="cb5-56"><a href="#cb5-56"></a>Data was collected from two datasets.</span>
-<span id="cb5-57"><a href="#cb5-57"></a>The first was a 2013 dataset from the Ordway Field Station, taken by sensors that are placed at River Lake.</span>
-<span id="cb5-58"><a href="#cb5-58"></a>Data was taken every 30 minutes.</span>
-<span id="cb5-59"><a href="#cb5-59"></a>This dataset will be referred to as the "water dataset".</span>
-<span id="cb5-60"><a href="#cb5-60"></a>The second was a 2013 dataset from the Minnesota DNR station in the Twin Cities.</span>
-<span id="cb5-61"><a href="#cb5-61"></a>Data was taken daily.</span>
-<span id="cb5-62"><a href="#cb5-62"></a>This datset wil be referred to as the "weather dataset".</span>
-<span id="cb5-63"><a href="#cb5-63"></a></span>
-<span id="cb5-64"><a href="#cb5-64"></a>There were 70 days in the fall that were missing from the water dataset due to the sensor being offline.</span>
-<span id="cb5-65"><a href="#cb5-65"></a>Therefore in cleaning the data these days were removed from the weather dataset.</span>
-<span id="cb5-66"><a href="#cb5-66"></a>Additionally, the water dataset was cleaned so that there was only one reading for each day, instead of one every 30 minutes.</span>
-<span id="cb5-67"><a href="#cb5-67"></a></span>
-<span id="cb5-68"><a href="#cb5-68"></a>After each dataset was individually cleaned, the two were merged together for analysis.</span>
-<span id="cb5-69"><a href="#cb5-69"></a>In merging, the date and time variable had to be adjusted as they were classified as two separate types prior.</span>
-<span id="cb5-70"><a href="#cb5-70"></a></span>
-<span id="cb5-71"><a href="#cb5-71"></a>***Data Insights***</span>
-<span id="cb5-72"><a href="#cb5-72"></a></span>
-<span id="cb5-73"><a href="#cb5-73"></a>The follow packages were used to complete analysis:</span>
-<span id="cb5-74"><a href="#cb5-74"></a></span>
-<span id="cb5-77"><a href="#cb5-77"></a><span class="in">```{r}</span></span>
-<span id="cb5-78"><a href="#cb5-78"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb5-79"><a href="#cb5-79"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb5-80"><a href="#cb5-80"></a><span class="fu">library</span>(lubridate)</span>
-<span id="cb5-81"><a href="#cb5-81"></a><span class="fu">library</span>(showtext)</span>
-<span id="cb5-82"><a href="#cb5-82"></a><span class="fu">library</span>(sysfonts)</span>
-<span id="cb5-83"><a href="#cb5-83"></a></span>
-<span id="cb5-84"><a href="#cb5-84"></a><span class="fu">font_add_google</span>(<span class="st">"Cabin"</span>)</span>
-<span id="cb5-85"><a href="#cb5-85"></a><span class="fu">font_add_google</span>(<span class="st">"Outfit"</span>)</span>
-<span id="cb5-86"><a href="#cb5-86"></a><span class="fu">showtext_auto</span>()</span>
-<span id="cb5-87"><a href="#cb5-87"></a></span>
-<span id="cb5-88"><a href="#cb5-88"></a><span class="fu">library</span>(ggtext)</span>
-<span id="cb5-89"><a href="#cb5-89"></a><span class="fu">library</span>(gt)</span>
-<span id="cb5-90"><a href="#cb5-90"></a><span class="in">```</span></span>
-<span id="cb5-91"><a href="#cb5-91"></a></span>
-<span id="cb5-92"><a href="#cb5-92"></a>The data was loaded in as the following:</span>
-<span id="cb5-93"><a href="#cb5-93"></a></span>
-<span id="cb5-96"><a href="#cb5-96"></a><span class="in">```{r}</span></span>
-<span id="cb5-97"><a href="#cb5-97"></a>water <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/processed/ordway_2013_water.csv"</span>)</span>
-<span id="cb5-98"><a href="#cb5-98"></a>weather <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/processed/weather1.csv"</span>)</span>
-<span id="cb5-99"><a href="#cb5-99"></a><span class="in">```</span></span>
-<span id="cb5-100"><a href="#cb5-100"></a></span>
-<span id="cb5-101"><a href="#cb5-101"></a><span class="co">[</span><span class="ot">How does air temperature relate to water temperature?</span><span class="co">]</span>{.underline}</span>
-<span id="cb5-102"><a href="#cb5-102"></a></span>
-<span id="cb5-105"><a href="#cb5-105"></a><span class="in">```{r}</span></span>
-<span id="cb5-106"><a href="#cb5-106"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
-<span id="cb5-107"><a href="#cb5-107"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">mdy_hm</span>(date_time))</span>
-<span id="cb5-108"><a href="#cb5-108"></a></span>
-<span id="cb5-109"><a href="#cb5-109"></a>water_daily <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span></span>
-<span id="cb5-110"><a href="#cb5-110"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span></span>
-<span id="cb5-111"><a href="#cb5-111"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span></span>
-<span id="cb5-112"><a href="#cb5-112"></a>  <span class="fu">summarize</span>(<span class="at">water_temp =</span> <span class="fu">mean</span>(temp_f, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb5-113"><a href="#cb5-113"></a>  <span class="fu">mutate</span>(<span class="at">water_temp =</span> <span class="fu">ifelse</span>(<span class="fu">is.nan</span>(water_temp), <span class="cn">NA</span>, water_temp))</span>
-<span id="cb5-114"><a href="#cb5-114"></a><span class="in">```</span></span>
-<span id="cb5-115"><a href="#cb5-115"></a></span>
-<span id="cb5-118"><a href="#cb5-118"></a><span class="in">```{r}</span></span>
-<span id="cb5-119"><a href="#cb5-119"></a>temps <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
-<span id="cb5-120"><a href="#cb5-120"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">ymd</span>(Date)) <span class="sc">|&gt;</span></span>
-<span id="cb5-121"><a href="#cb5-121"></a>  <span class="fu">select</span>(date, <span class="at">air_temp =</span> average_temp) <span class="sc">|&gt;</span></span>
-<span id="cb5-122"><a href="#cb5-122"></a>  <span class="fu">left_join</span>(water_daily, <span class="at">by =</span> <span class="st">"date"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-123"><a href="#cb5-123"></a>  <span class="fu">mutate</span>(<span class="at">season =</span> <span class="fu">case_when</span>(</span>
-<span id="cb5-124"><a href="#cb5-124"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Winter"</span>,</span>
-<span id="cb5-125"><a href="#cb5-125"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>         <span class="sc">~</span> <span class="st">"Spring"</span>,</span>
-<span id="cb5-126"><a href="#cb5-126"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>         <span class="sc">~</span> <span class="st">"Summer"</span>,</span>
-<span id="cb5-127"><a href="#cb5-127"></a>    <span class="cn">TRUE</span>                         <span class="sc">~</span> <span class="st">"Fall"</span></span>
-<span id="cb5-128"><a href="#cb5-128"></a>  ),</span>
-<span id="cb5-129"><a href="#cb5-129"></a>  <span class="at">season =</span> <span class="fu">factor</span>(season, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Winter"</span>, <span class="st">"Spring"</span>, <span class="st">"Summer"</span>, <span class="st">"Fall"</span>)))</span>
-<span id="cb5-130"><a href="#cb5-130"></a></span>
-<span id="cb5-131"><a href="#cb5-131"></a><span class="fu">head</span>(temps)</span>
-<span id="cb5-132"><a href="#cb5-132"></a></span>
-<span id="cb5-133"><a href="#cb5-133"></a><span class="co"># Days with both air and water temperature (should be 295)</span></span>
-<span id="cb5-134"><a href="#cb5-134"></a><span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(temps<span class="sc">$</span>water_temp))</span>
-<span id="cb5-135"><a href="#cb5-135"></a><span class="in">```</span></span>
-<span id="cb5-136"><a href="#cb5-136"></a></span>
-<span id="cb5-137"><a href="#cb5-137"></a>We combined the weather and water-quality data sets using the date so we could compare daily air and water temperatures.</span>
-<span id="cb5-138"><a href="#cb5-138"></a>We also grouped each observation into a season (Winter, Spring, Summer, or Fall).</span>
-<span id="cb5-139"><a href="#cb5-139"></a></span>
-<span id="cb5-140"><a href="#cb5-140"></a>There were 295 days with recorded water temperatures in 2013.</span>
-<span id="cb5-141"><a href="#cb5-141"></a>These are the observations we can use for our analysis.</span>
-<span id="cb5-142"><a href="#cb5-142"></a></span>
-<span id="cb5-145"><a href="#cb5-145"></a><span class="in">```{r}</span></span>
-<span id="cb5-146"><a href="#cb5-146"></a><span class="co">#| fig.showtext: true</span></span>
-<span id="cb5-147"><a href="#cb5-147"></a><span class="co">#| fig-width: 13</span></span>
-<span id="cb5-148"><a href="#cb5-148"></a><span class="co">#| fig-height: 6</span></span>
-<span id="cb5-149"><a href="#cb5-149"></a>temps <span class="sc">|&gt;</span></span>
-<span id="cb5-150"><a href="#cb5-150"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(air_temp, water_temp), <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"temp"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-151"><a href="#cb5-151"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="fu">recode</span>(type,</span>
-<span id="cb5-152"><a href="#cb5-152"></a>                       <span class="at">air_temp =</span> <span class="st">"Air (Twin Cities)"</span>,</span>
-<span id="cb5-153"><a href="#cb5-153"></a>                       <span class="at">water_temp =</span> <span class="st">"Water (River Lake)"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb5-154"><a href="#cb5-154"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> temp, <span class="at">color =</span> type)) <span class="sc">+</span></span>
-<span id="cb5-155"><a href="#cb5-155"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">32</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"gray50"</span>) <span class="sc">+</span></span>
-<span id="cb5-156"><a href="#cb5-156"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb5-157"><a href="#cb5-157"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Air (Twin Cities)"</span> <span class="ot">=</span> <span class="st">"#D55E00"</span>,</span>
-<span id="cb5-158"><a href="#cb5-158"></a>                                <span class="st">"Water (River Lake)"</span> <span class="ot">=</span> <span class="st">"#3D5A80"</span>)) <span class="sc">+</span></span>
-<span id="cb5-159"><a href="#cb5-159"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"1 month"</span>, <span class="at">date_labels =</span> <span class="st">"%b"</span>,</span>
-<span id="cb5-160"><a href="#cb5-160"></a>               <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.15</span>))) <span class="sc">+</span></span>
-<span id="cb5-161"><a href="#cb5-161"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> \(d) d <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(temp)) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(type) <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(date, <span class="at">n =</span> <span class="dv">1</span>),</span>
-<span id="cb5-162"><a href="#cb5-162"></a>            <span class="fu">aes</span>(<span class="at">label =</span> type), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">nudge_x =</span> <span class="dv">5</span>, <span class="at">size =</span> <span class="fl">4.5</span>,</span>
-<span id="cb5-163"><a href="#cb5-163"></a>            <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
-<span id="cb5-164"><a href="#cb5-164"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Daily Average &lt;span style='color:#D55E00'&gt;Air&lt;/span&gt; and &lt;span style='color:#3D5A80'&gt;Water&lt;/span&gt; Temperature in 2013"</span>,</span>
-<span id="cb5-165"><a href="#cb5-165"></a>       <span class="at">subtitle =</span> <span class="st">"Water follows air temperature, but smoother and a bit lagged. (dotted line = 32°F)"</span>,</span>
-<span id="cb5-166"><a href="#cb5-166"></a>       <span class="at">caption =</span> <span class="st">"Created by Shaylee O’Grady on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>,</span>
-<span id="cb5-167"><a href="#cb5-167"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">color =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb5-168"><a href="#cb5-168"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>, <span class="at">base_family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
-<span id="cb5-169"><a href="#cb5-169"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> ggtext<span class="sc">::</span><span class="fu">element_markdown</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>),</span>
-<span id="cb5-170"><a href="#cb5-170"></a>        <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">8</span>, <span class="at">color =</span> <span class="st">"grey60"</span>, <span class="at">hjust =</span> <span class="dv">0</span>),</span>
-<span id="cb5-171"><a href="#cb5-171"></a>        <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
-<span id="cb5-172"><a href="#cb5-172"></a>        <span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb5-173"><a href="#cb5-173"></a>        <span class="at">panel.grid.minor.x =</span> <span class="fu">element_blank</span>())</span>
-<span id="cb5-174"><a href="#cb5-174"></a><span class="in">```</span></span>
-<span id="cb5-175"><a href="#cb5-175"></a></span>
-<span id="cb5-176"><a href="#cb5-176"></a>This graph shows the daily average temperature across 2013.</span>
-<span id="cb5-177"><a href="#cb5-177"></a>The date by month runs along the bottom, and temperature in °F is up the side.</span>
-<span id="cb5-178"><a href="#cb5-178"></a></span>
-<span id="cb5-179"><a href="#cb5-179"></a>The orange line is air temperature in the Twin Cities, the blue line is water temperature in River Lake, and the dotted line marks freezing (32°F).</span>
-<span id="cb5-180"><a href="#cb5-180"></a>The water temperature follows the air temperature, but its line is smoother and lags a bit behind.</span>
-<span id="cb5-181"><a href="#cb5-181"></a>That's because water holds onto heat, so it doesn't react to every warm or cold day.</span>
-<span id="cb5-182"><a href="#cb5-182"></a></span>
-<span id="cb5-183"><a href="#cb5-183"></a>The gaps in the blue line are days when we're missing water data.</span>
-<span id="cb5-184"><a href="#cb5-184"></a></span>
-<span id="cb5-187"><a href="#cb5-187"></a><span class="in">```{r}</span></span>
-<span id="cb5-188"><a href="#cb5-188"></a><span class="fu">ggplot</span>(temps, <span class="fu">aes</span>(<span class="at">x =</span> air_temp, <span class="at">y =</span> water_temp)) <span class="sc">+</span></span>
-<span id="cb5-189"><a href="#cb5-189"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> season), <span class="at">size =</span> <span class="fl">2.3</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb5-190"><a href="#cb5-190"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb5-191"><a href="#cb5-191"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Winter =</span> <span class="st">"#0070B2"</span>, <span class="at">Spring =</span> <span class="st">"#009E73"</span>,</span>
-<span id="cb5-192"><a href="#cb5-192"></a>                                <span class="at">Summer =</span> <span class="st">"#CC79A7"</span>, <span class="at">Fall =</span> <span class="st">"#E69F00"</span>)) <span class="sc">+</span></span>
-<span id="cb5-193"><a href="#cb5-193"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Warmer air means warmer water, until winter hits freezing"</span>,</span>
-<span id="cb5-194"><a href="#cb5-194"></a>       <span class="at">subtitle =</span> <span class="st">"Each point is one day in 2013. r = 0.92"</span>,</span>
-<span id="cb5-195"><a href="#cb5-195"></a>       <span class="at">caption =</span> <span class="st">"Created by Shaylee O’Grady on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>,</span>
-<span id="cb5-196"><a href="#cb5-196"></a>       <span class="at">x =</span> <span class="st">"Daily average air temperature (°F)"</span>,</span>
-<span id="cb5-197"><a href="#cb5-197"></a>       <span class="at">y =</span> <span class="st">"Daily average water temperature (°F)"</span>,</span>
-<span id="cb5-198"><a href="#cb5-198"></a>       <span class="at">color =</span> <span class="st">"Season"</span>) <span class="sc">+</span></span>
-<span id="cb5-199"><a href="#cb5-199"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>) <span class="sc">+</span></span>
-<span id="cb5-200"><a href="#cb5-200"></a>  <span class="fu">theme</span>(<span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">8</span>, <span class="at">color =</span> <span class="st">"grey60"</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span>
-<span id="cb5-201"><a href="#cb5-201"></a></span>
-<span id="cb5-202"><a href="#cb5-202"></a><span class="fu">ggsave</span>(<span class="st">"visual2_scatter.png"</span>, <span class="at">width =</span> <span class="fl">8.5</span>, <span class="at">height =</span> <span class="fl">6.5</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span>
-<span id="cb5-203"><a href="#cb5-203"></a><span class="in">```</span></span>
-<span id="cb5-204"><a href="#cb5-204"></a></span>
-<span id="cb5-205"><a href="#cb5-205"></a>My second graph compares the two directly.</span>
-<span id="cb5-206"><a href="#cb5-206"></a>Air temperature is along the bottom, water temperature is up the side, and each dot is one day, colored by season.</span>
-<span id="cb5-207"><a href="#cb5-207"></a></span>
-<span id="cb5-208"><a href="#cb5-208"></a>There's a strong relationship, with a correlation of 0.92, but it isn't a straight line.</span>
-<span id="cb5-209"><a href="#cb5-209"></a>When the air is below about 30°F, the water stays flat near freezing, because ice insulates the lake.</span>
-<span id="cb5-210"><a href="#cb5-210"></a>Once the air rises above 30°F, the water warms steadily with it.</span>
-<span id="cb5-211"><a href="#cb5-211"></a></span>
-<span id="cb5-212"><a href="#cb5-212"></a>There's also a seasonal pattern.</span>
-<span id="cb5-213"><a href="#cb5-213"></a>At the same air temperature, spring days fall below the trend line because the water is still cold from winter, and fall days sit above it because the water is still holding summer heat.</span>
-<span id="cb5-214"><a href="#cb5-214"></a>That's the same lag we saw in the first graph.</span>
-<span id="cb5-215"><a href="#cb5-215"></a></span>
-<span id="cb5-216"><a href="#cb5-216"></a>*So air temperature strongly drives water temperature, just with a lag and a winter floor.*</span>
-<span id="cb5-217"><a href="#cb5-217"></a></span>
-<span id="cb5-218"><a href="#cb5-218"></a>That matters for our big question because water temperature affects things like oxygen and algae, which makes it the link between weather and water quality.</span>
-<span id="cb5-219"><a href="#cb5-219"></a></span>
-<span id="cb5-220"><a href="#cb5-220"></a>Next, we will explore our second sub-question.</span>
-<span id="cb5-221"><a href="#cb5-221"></a></span>
-<span id="cb5-222"><a href="#cb5-222"></a><span class="co">[</span><span class="ot">How does rainfall impact water turbidity?</span><span class="co">]</span>{.underline}</span>
-<span id="cb5-223"><a href="#cb5-223"></a></span>
-<span id="cb5-224"><a href="#cb5-224"></a>The data for this section was cleaned in the following order:</span>
-<span id="cb5-225"><a href="#cb5-225"></a></span>
-<span id="cb5-226"><a href="#cb5-226"></a>Merge all data in the water dataset from the same days to only have one entry for each variable.</span>
-<span id="cb5-227"><a href="#cb5-227"></a></span>
-<span id="cb5-230"><a href="#cb5-230"></a><span class="in">```{r}</span></span>
-<span id="cb5-231"><a href="#cb5-231"></a>water <span class="ot">&lt;-</span> water <span class="sc">%&gt;%</span></span>
-<span id="cb5-232"><a href="#cb5-232"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">as_date</span>(<span class="fu">ymd_hms</span>(date_time))) <span class="sc">%&gt;%</span></span>
-<span id="cb5-233"><a href="#cb5-233"></a>  <span class="fu">group_by</span>(Date) <span class="sc">%&gt;%</span></span>
-<span id="cb5-234"><a href="#cb5-234"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)),</span>
-<span id="cb5-235"><a href="#cb5-235"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb5-236"><a href="#cb5-236"></a><span class="in">```</span></span>
-<span id="cb5-237"><a href="#cb5-237"></a></span>
-<span id="cb5-238"><a href="#cb5-238"></a>Merge the datsets together.</span>
-<span id="cb5-239"><a href="#cb5-239"></a></span>
-<span id="cb5-242"><a href="#cb5-242"></a><span class="in">```{r}</span></span>
-<span id="cb5-243"><a href="#cb5-243"></a>weather <span class="ot">&lt;-</span> weather <span class="sc">%&gt;%</span></span>
-<span id="cb5-244"><a href="#cb5-244"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">as.Date</span>(Date))</span>
-<span id="cb5-245"><a href="#cb5-245"></a></span>
-<span id="cb5-246"><a href="#cb5-246"></a>weather_water_turb <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(weather, water, <span class="at">by =</span> <span class="st">"Date"</span>)</span>
-<span id="cb5-247"><a href="#cb5-247"></a><span class="in">```</span></span>
-<span id="cb5-248"><a href="#cb5-248"></a></span>
-<span id="cb5-249"><a href="#cb5-249"></a>First a plot was created to explore the general relationship between rainfall and turbidity.</span>
-<span id="cb5-250"><a href="#cb5-250"></a></span>
-<span id="cb5-253"><a href="#cb5-253"></a><span class="in">```{r}</span></span>
-<span id="cb5-254"><a href="#cb5-254"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
-<span id="cb5-255"><a href="#cb5-255"></a>  </span>
-<span id="cb5-256"><a href="#cb5-256"></a>  <span class="fu">filter</span>(precip_in <span class="sc">!=</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-257"><a href="#cb5-257"></a>  </span>
-<span id="cb5-258"><a href="#cb5-258"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> precip_in, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
-<span id="cb5-259"><a href="#cb5-259"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"#CC79A7"</span>) <span class="sc">+</span></span>
-<span id="cb5-260"><a href="#cb5-260"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
-<span id="cb5-261"><a href="#cb5-261"></a>  </span>
-<span id="cb5-262"><a href="#cb5-262"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Precipitation (in)"</span>, <span class="at">y =</span> <span class="st">"Turbidity (ntu)"</span>, <span class="at">title =</span> <span class="st">"The Impact Precipitation has on Turbidity"</span>, <span class="at">subtitle =</span> <span class="st">"There are 3 notable outliers"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>) <span class="sc">+</span></span>
-<span id="cb5-263"><a href="#cb5-263"></a>  </span>
-<span id="cb5-264"><a href="#cb5-264"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb5-265"><a href="#cb5-265"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb5-266"><a href="#cb5-266"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>,</span>
-<span id="cb5-267"><a href="#cb5-267"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
-<span id="cb5-268"><a href="#cb5-268"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
-<span id="cb5-269"><a href="#cb5-269"></a>    <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
-<span id="cb5-270"><a href="#cb5-270"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>)</span>
-<span id="cb5-271"><a href="#cb5-271"></a>  )</span>
-<span id="cb5-272"><a href="#cb5-272"></a><span class="in">```</span></span>
-<span id="cb5-273"><a href="#cb5-273"></a></span>
-<span id="cb5-274"><a href="#cb5-274"></a>This plot showed a very weak, positive, linear relationship.</span>
-<span id="cb5-275"><a href="#cb5-275"></a>Additionally it was seen that there were 3 outliers.</span>
-<span id="cb5-276"><a href="#cb5-276"></a></span>
-<span id="cb5-277"><a href="#cb5-277"></a>Next, a boxplot was created to help determine more clear conclusions.</span>
-<span id="cb5-278"><a href="#cb5-278"></a>Precipitation was split into 4 classes and then compared to turbidity.</span>
-<span id="cb5-279"><a href="#cb5-279"></a></span>
-<span id="cb5-282"><a href="#cb5-282"></a><span class="in">```{r}</span></span>
-<span id="cb5-283"><a href="#cb5-283"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
-<span id="cb5-284"><a href="#cb5-284"></a>  </span>
-<span id="cb5-285"><a href="#cb5-285"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(precip_in), <span class="sc">!</span><span class="fu">is.na</span>(turb_ntu)) <span class="sc">%&gt;%</span></span>
-<span id="cb5-286"><a href="#cb5-286"></a>  </span>
-<span id="cb5-287"><a href="#cb5-287"></a>  <span class="fu">mutate</span>(<span class="at">rain_level =</span> <span class="fu">case_when</span>(</span>
-<span id="cb5-288"><a href="#cb5-288"></a>    precip_in <span class="sc">==</span> <span class="dv">0</span>      <span class="sc">~</span> <span class="st">"None (0 in)"</span>,</span>
-<span id="cb5-289"><a href="#cb5-289"></a>    precip_in <span class="sc">&lt;=</span> <span class="fl">0.25</span>   <span class="sc">~</span> <span class="st">"Light (0.01–0.25 in)"</span>,</span>
-<span id="cb5-290"><a href="#cb5-290"></a>    precip_in <span class="sc">&lt;=</span> <span class="fl">0.75</span>   <span class="sc">~</span> <span class="st">"Moderate (0.26–0.75 in)"</span>,</span>
-<span id="cb5-291"><a href="#cb5-291"></a>    <span class="cn">TRUE</span>             <span class="sc">~</span> <span class="st">"Heavy (&gt; 0.75 in)"</span></span>
-<span id="cb5-292"><a href="#cb5-292"></a>  ),</span>
-<span id="cb5-293"><a href="#cb5-293"></a>  </span>
-<span id="cb5-294"><a href="#cb5-294"></a>  <span class="at">rain_level =</span> <span class="fu">factor</span>(rain_level, <span class="at">levels =</span> <span class="fu">c</span>(</span>
-<span id="cb5-295"><a href="#cb5-295"></a>    <span class="st">"None (0 in)"</span>, <span class="st">"Light (0.01–0.25 in)"</span>, <span class="st">"Moderate (0.26–0.75 in)"</span>, <span class="st">"Heavy (&gt; 0.75 in)"</span></span>
-<span id="cb5-296"><a href="#cb5-296"></a>  ))) <span class="sc">%&gt;%</span></span>
-<span id="cb5-297"><a href="#cb5-297"></a>  </span>
-<span id="cb5-298"><a href="#cb5-298"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rain_level, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
-<span id="cb5-299"><a href="#cb5-299"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.shape =</span> <span class="cn">NA</span>, <span class="at">fill =</span> <span class="st">"#E69F00"</span>, <span class="at">color =</span><span class="st">"#0072B2"</span>) <span class="sc">+</span></span>
-<span id="cb5-300"><a href="#cb5-300"></a>  <span class="fu">labs</span>(</span>
-<span id="cb5-301"><a href="#cb5-301"></a>    <span class="at">title =</span> <span class="st">"Turbidity Across Precipitation Levels"</span>, <span class="at">subtitle =</span> <span class="st">"Precipitation was split into 4 classes: None, Light, Moderate, and Heavy"</span>, <span class="at">y =</span> <span class="st">"Turbidity (NTU)"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>) <span class="sc">+</span></span>
-<span id="cb5-302"><a href="#cb5-302"></a></span>
-<span id="cb5-303"><a href="#cb5-303"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">40</span>)) <span class="sc">+</span></span>
-<span id="cb5-304"><a href="#cb5-304"></a>  </span>
-<span id="cb5-305"><a href="#cb5-305"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb5-306"><a href="#cb5-306"></a>  <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb5-307"><a href="#cb5-307"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>,</span>
-<span id="cb5-308"><a href="#cb5-308"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
-<span id="cb5-309"><a href="#cb5-309"></a>    <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-310"><a href="#cb5-310"></a>    <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-311"><a href="#cb5-311"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-312"><a href="#cb5-312"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>),</span>
-<span id="cb5-313"><a href="#cb5-313"></a>    <span class="at">axis.title.x =</span> <span class="fu">element_blank</span>())</span>
-<span id="cb5-314"><a href="#cb5-314"></a><span class="in">```</span></span>
-<span id="cb5-315"><a href="#cb5-315"></a></span>
-<span id="cb5-316"><a href="#cb5-316"></a>We can see that while all four categories have broad ranges, as the rain increases the mean turbidity tends to increase as well.</span>
-<span id="cb5-317"><a href="#cb5-317"></a></span>
-<span id="cb5-318"><a href="#cb5-318"></a>Finally, a scatter plot was recreated to explore the impact that seasons have on the relationship between precipitation and turbidity.</span>
-<span id="cb5-319"><a href="#cb5-319"></a></span>
-<span id="cb5-322"><a href="#cb5-322"></a><span class="in">```{r}</span></span>
-<span id="cb5-323"><a href="#cb5-323"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
-<span id="cb5-324"><a href="#cb5-324"></a>  </span>
-<span id="cb5-325"><a href="#cb5-325"></a>  <span class="fu">mutate</span>(<span class="at">season =</span> <span class="fu">factor</span>(<span class="fu">case_when</span>(</span>
-<span id="cb5-326"><a href="#cb5-326"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Winter"</span>,</span>
-<span id="cb5-327"><a href="#cb5-327"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>         <span class="sc">~</span> <span class="st">"Spring"</span>,</span>
-<span id="cb5-328"><a href="#cb5-328"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>         <span class="sc">~</span> <span class="st">"Summer"</span>,</span>
-<span id="cb5-329"><a href="#cb5-329"></a>    <span class="cn">TRUE</span>                         <span class="sc">~</span> <span class="st">"Fall"</span></span>
-<span id="cb5-330"><a href="#cb5-330"></a>  ), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Winter"</span>, <span class="st">"Spring"</span>, <span class="st">"Summer"</span>, <span class="st">"Fall"</span>))) <span class="sc">%&gt;%</span></span>
-<span id="cb5-331"><a href="#cb5-331"></a>  </span>
-<span id="cb5-332"><a href="#cb5-332"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> precip_in, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
-<span id="cb5-333"><a href="#cb5-333"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> season)) <span class="sc">+</span></span>
-<span id="cb5-334"><a href="#cb5-334"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> season) <span class="sc">+</span></span>
-<span id="cb5-335"><a href="#cb5-335"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"grey"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb5-336"><a href="#cb5-336"></a>  </span>
-<span id="cb5-337"><a href="#cb5-337"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Winter =</span> <span class="st">"#0070B2"</span>, <span class="at">Spring =</span> <span class="st">"#009E73"</span>,</span>
-<span id="cb5-338"><a href="#cb5-338"></a>                                <span class="at">Summer =</span> <span class="st">"#CC79A7"</span>, <span class="at">Fall =</span> <span class="st">"#E69F00"</span>)) <span class="sc">+</span></span>
-<span id="cb5-339"><a href="#cb5-339"></a>  </span>
-<span id="cb5-340"><a href="#cb5-340"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Precipitation (in)"</span>, <span class="at">y =</span> <span class="st">"Turbidity (ntu)"</span>, <span class="at">title =</span> <span class="st">"The Impact Precipitation has on Turbidity by Season"</span>, <span class="at">subtitle =</span> <span class="st">"Fall has fewer points due to missing data"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>, <span class="at">color =</span> <span class="st">"Season"</span>) <span class="sc">+</span></span>
-<span id="cb5-341"><a href="#cb5-341"></a>  </span>
-<span id="cb5-342"><a href="#cb5-342"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb5-343"><a href="#cb5-343"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb5-344"><a href="#cb5-344"></a>        <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>, <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
-<span id="cb5-345"><a href="#cb5-345"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
-<span id="cb5-346"><a href="#cb5-346"></a>        <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-347"><a href="#cb5-347"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-348"><a href="#cb5-348"></a>        <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-349"><a href="#cb5-349"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-350"><a href="#cb5-350"></a>        <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-351"><a href="#cb5-351"></a>        <span class="at">legend.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
-<span id="cb5-352"><a href="#cb5-352"></a>        <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>))</span>
-<span id="cb5-353"><a href="#cb5-353"></a><span class="in">```</span></span>
-<span id="cb5-354"><a href="#cb5-354"></a></span>
-<span id="cb5-355"><a href="#cb5-355"></a>We can see that in the summer there were a few days with much higher precipitation and much higher turbidity, causing a positive relationship.</span>
-<span id="cb5-356"><a href="#cb5-356"></a>Spring appears to have a slightly negative relationship, which would be interesting to explore, however the points all tend to be very clustered.</span>
-<span id="cb5-357"><a href="#cb5-357"></a></span>
-<span id="cb5-358"><a href="#cb5-358"></a><span class="co">[</span><span class="ot">What is the relationship between water temperature and dissolved oxygen variables in River Lake?</span><span class="co">]</span>{.underline}</span>
-<span id="cb5-359"><a href="#cb5-359"></a></span>
-<span id="cb5-360"><a href="#cb5-360"></a>First, the weather and water datasets were joined, aggregated to daily averages, and subsetted to the first six months of the year.</span>
-<span id="cb5-361"><a href="#cb5-361"></a>Dissolved oxygen data is sparse for the second half of the year, so we decided to focus on the first six months since they had complete data.</span>
-<span id="cb5-362"><a href="#cb5-362"></a>This allows us to see a more complete picture of any patterns or trends.</span>
-<span id="cb5-363"><a href="#cb5-363"></a></span>
-<span id="cb5-366"><a href="#cb5-366"></a><span class="in">```{r}</span></span>
-<span id="cb5-367"><a href="#cb5-367"></a><span class="co"># load in datasets</span></span>
-<span id="cb5-368"><a href="#cb5-368"></a>weather <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/processed/weather1.csv"</span>)</span>
-<span id="cb5-369"><a href="#cb5-369"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/processed/ordway_2013_water.csv"</span>)</span>
-<span id="cb5-370"><a href="#cb5-370"></a></span>
-<span id="cb5-371"><a href="#cb5-371"></a><span class="co"># rename temp_f to water_temp_f</span></span>
-<span id="cb5-372"><a href="#cb5-372"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
-<span id="cb5-373"><a href="#cb5-373"></a>  <span class="fu">rename</span>(<span class="at">water_temp_f =</span> temp_f)</span>
-<span id="cb5-374"><a href="#cb5-374"></a></span>
-<span id="cb5-375"><a href="#cb5-375"></a><span class="co"># aggregate water data to daily averages; keep relevant variables</span></span>
-<span id="cb5-376"><a href="#cb5-376"></a>water_PM5 <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
-<span id="cb5-377"><a href="#cb5-377"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span> </span>
-<span id="cb5-378"><a href="#cb5-378"></a>  <span class="fu">select</span>(<span class="sc">-</span>date_time) <span class="sc">|&gt;</span> </span>
-<span id="cb5-379"><a href="#cb5-379"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span> </span>
-<span id="cb5-380"><a href="#cb5-380"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="at">.cols =</span> water_temp_f<span class="sc">:</span>level_m, \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.names =</span> <span class="st">"mean_{.col}"</span>))</span>
-<span id="cb5-381"><a href="#cb5-381"></a></span>
-<span id="cb5-382"><a href="#cb5-382"></a><span class="co"># check dimensions</span></span>
-<span id="cb5-383"><a href="#cb5-383"></a><span class="fu">dim</span>(water_PM5)</span>
-<span id="cb5-384"><a href="#cb5-384"></a></span>
-<span id="cb5-385"><a href="#cb5-385"></a><span class="co"># join datasets by date</span></span>
-<span id="cb5-386"><a href="#cb5-386"></a>weather_water <span class="ot">&lt;-</span> water_PM5 <span class="sc">|&gt;</span> </span>
-<span id="cb5-387"><a href="#cb5-387"></a>  <span class="fu">inner_join</span>(weather, <span class="at">by =</span> <span class="fu">join_by</span>(<span class="st">"date"</span> <span class="sc">==</span> <span class="st">"Date"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb5-388"><a href="#cb5-388"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(date, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb5-389"><a href="#cb5-389"></a></span>
-<span id="cb5-390"><a href="#cb5-390"></a><span class="co"># check dimensions once joined</span></span>
-<span id="cb5-391"><a href="#cb5-391"></a><span class="fu">dim</span>(weather_water)</span>
-<span id="cb5-392"><a href="#cb5-392"></a><span class="in">```</span></span>
-<span id="cb5-393"><a href="#cb5-393"></a></span>
-<span id="cb5-394"><a href="#cb5-394"></a>Then, to explore the relationship between water temperature and dissolved oxygen saturation, we created a scatterplot of dissolved oxygen (DO) saturation vs water temperature, colored by the first 6 months of the year.</span>
-<span id="cb5-395"><a href="#cb5-395"></a>On the scatterplot, the x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily DO saturation, in percentage.</span>
-<span id="cb5-396"><a href="#cb5-396"></a></span>
-<span id="cb5-397"><a href="#cb5-397"></a><span class="in">```{r DO-sat}</span></span>
-<span id="cb5-398"><a href="#cb5-398"></a><span class="co"># mean daily ODO saturation vs. mean daily water temp</span></span>
-<span id="cb5-399"><a href="#cb5-399"></a>weather_water <span class="sc">|&gt;</span> </span>
-<span id="cb5-400"><a href="#cb5-400"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb5-401"><a href="#cb5-401"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_sat_pct, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
-<span id="cb5-402"><a href="#cb5-402"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb5-403"><a href="#cb5-403"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
-<span id="cb5-404"><a href="#cb5-404"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
-<span id="cb5-405"><a href="#cb5-405"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO Saturation (%)"</span>,</span>
-<span id="cb5-406"><a href="#cb5-406"></a>       <span class="at">title =</span> <span class="st">"Dissolved Oxygen (DO) Saturation vs. Water Temp, Month"</span>,</span>
-<span id="cb5-407"><a href="#cb5-407"></a>       <span class="at">subtitle =</span> <span class="st">"Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis"</span>) <span class="sc">+</span></span>
-<span id="cb5-408"><a href="#cb5-408"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb5-409"><a href="#cb5-409"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-410"><a href="#cb5-410"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
-<span id="cb5-411"><a href="#cb5-411"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
-<span id="cb5-412"><a href="#cb5-412"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
-<span id="cb5-413"><a href="#cb5-413"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb5-414"><a href="#cb5-414"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-415"><a href="#cb5-415"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
-<span id="cb5-416"><a href="#cb5-416"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">15</span>)),</span>
-<span id="cb5-417"><a href="#cb5-417"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb5-418"><a href="#cb5-418"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-419"><a href="#cb5-419"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
-<span id="cb5-420"><a href="#cb5-420"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
-<span id="cb5-421"><a href="#cb5-421"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-422"><a href="#cb5-422"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
-<span id="cb5-423"><a href="#cb5-423"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
-<span id="cb5-424"><a href="#cb5-424"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-425"><a href="#cb5-425"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
-<span id="cb5-426"><a href="#cb5-426"></a>      )</span>
-<span id="cb5-427"><a href="#cb5-427"></a></span>
-<span id="cb5-428"><a href="#cb5-428"></a><span class="co"># ggsave("../figures/DO_sat_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span>
-<span id="cb5-429"><a href="#cb5-429"></a><span class="in">```</span></span>
-<span id="cb5-430"><a href="#cb5-430"></a></span>
-<span id="cb5-431"><a href="#cb5-431"></a>It is well established that DO saturation tends to be higher at lower water temperatures; colder water can hold more oxygen.</span>
-<span id="cb5-432"><a href="#cb5-432"></a>Interestingly, we see a positive relationship between the two variables, as well as saturation values above 100%, particularly in May and June.</span>
-<span id="cb5-433"><a href="#cb5-433"></a></span>
-<span id="cb5-434"><a href="#cb5-434"></a>Seeing saturation values above 100% may seem like a sensor error.</span>
-<span id="cb5-435"><a href="#cb5-435"></a>While some of these data points may be due to that, it may also be due to photosynthesis processes happening near the sensor’s location.</span>
-<span id="cb5-436"><a href="#cb5-436"></a>Photosynthesis, of which oxygen is a byproduct, can contribute to saturation levels above 100%, so it is plausible that photosynthesis may be the reason for these high saturation values.</span>
-<span id="cb5-437"><a href="#cb5-437"></a>This would especially make sense in the summer months, when plants are growing and photosynthesizing.</span>
-<span id="cb5-438"><a href="#cb5-438"></a></span>
-<span id="cb5-439"><a href="#cb5-439"></a>Next, to explore the relationship between water temperature and absolute DO, we created a additional scatterplot of absolute DO saturation vs water temperature, again colored by the first 6 months of the year.</span>
-<span id="cb5-440"><a href="#cb5-440"></a>The x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily dissolved oxygen, in milligrams/liter.</span>
-<span id="cb5-441"><a href="#cb5-441"></a></span>
-<span id="cb5-442"><a href="#cb5-442"></a><span class="in">```{r abs-DO}</span></span>
-<span id="cb5-443"><a href="#cb5-443"></a><span class="co"># mean daily ODO (mg/l) vs. mean daily water temp</span></span>
-<span id="cb5-444"><a href="#cb5-444"></a>weather_water <span class="sc">|&gt;</span> </span>
-<span id="cb5-445"><a href="#cb5-445"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb5-446"><a href="#cb5-446"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_mg_l, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
-<span id="cb5-447"><a href="#cb5-447"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb5-448"><a href="#cb5-448"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
-<span id="cb5-449"><a href="#cb5-449"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
-<span id="cb5-450"><a href="#cb5-450"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO (mg/l)"</span>,</span>
-<span id="cb5-451"><a href="#cb5-451"></a>       <span class="at">title =</span> <span class="st">"Absolute Dissolved Oxygen (DO) vs. Water Temp and Month"</span>,</span>
-<span id="cb5-452"><a href="#cb5-452"></a>       <span class="at">subtitle =</span> <span class="st">"Negative relationship supports notion of photosynthesis in spring, summer months"</span>) <span class="sc">+</span></span>
-<span id="cb5-453"><a href="#cb5-453"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb5-454"><a href="#cb5-454"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-455"><a href="#cb5-455"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
-<span id="cb5-456"><a href="#cb5-456"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
-<span id="cb5-457"><a href="#cb5-457"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
-<span id="cb5-458"><a href="#cb5-458"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb5-459"><a href="#cb5-459"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-460"><a href="#cb5-460"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
-<span id="cb5-461"><a href="#cb5-461"></a>      <span class="at">size =</span> <span class="dv">11</span>,</span>
-<span id="cb5-462"><a href="#cb5-462"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">17</span>)),</span>
-<span id="cb5-463"><a href="#cb5-463"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb5-464"><a href="#cb5-464"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-465"><a href="#cb5-465"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
-<span id="cb5-466"><a href="#cb5-466"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
-<span id="cb5-467"><a href="#cb5-467"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-468"><a href="#cb5-468"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
-<span id="cb5-469"><a href="#cb5-469"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
-<span id="cb5-470"><a href="#cb5-470"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
-<span id="cb5-471"><a href="#cb5-471"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
-<span id="cb5-472"><a href="#cb5-472"></a>      )</span>
-<span id="cb5-473"><a href="#cb5-473"></a></span>
-<span id="cb5-474"><a href="#cb5-474"></a><span class="co"># ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span>
-<span id="cb5-475"><a href="#cb5-475"></a><span class="in">```</span></span>
-<span id="cb5-476"><a href="#cb5-476"></a></span>
-<span id="cb5-477"><a href="#cb5-477"></a>As opposed to the previous plot, we see a negative relationship between water temperature and mean daily DO.</span>
-<span id="cb5-478"><a href="#cb5-478"></a>This aligns with our expectations.</span>
-<span id="cb5-479"><a href="#cb5-479"></a></span>
-<span id="cb5-480"><a href="#cb5-480"></a>This pattern also further supports that photosynthesis may have played a role in causing the positive relationship between water temperature and DO saturation see in the previous scatterplot.</span>
-<span id="cb5-481"><a href="#cb5-481"></a>Although the DO saturation is relatively higher in the summer months, the absolute DO values are relatively lower, suggesting that a third factor is causing the difference in trends.</span>
-<span id="cb5-482"><a href="#cb5-482"></a></span>
-<span id="cb5-483"><a href="#cb5-483"></a>***Conclusions/Big Picture***</span>
-<span id="cb5-484"><a href="#cb5-484"></a></span>
-<span id="cb5-485"><a href="#cb5-485"></a>We can see that all the variables we look at do appear to have relationships, some more significant than others.</span>
-<span id="cb5-486"><a href="#cb5-486"></a></span>
-<span id="cb5-487"><a href="#cb5-487"></a>***Limitations and Future Work***</span>
-<span id="cb5-488"><a href="#cb5-488"></a></span>
-<span id="cb5-489"><a href="#cb5-489"></a><span class="co">[</span><span class="ot">Limitations</span><span class="co">]</span>{.underline}</span>
-<span id="cb5-490"><a href="#cb5-490"></a></span>
-<span id="cb5-491"><a href="#cb5-491"></a><span class="ss">- </span>One year only of data (2013)</span>
-<span id="cb5-492"><a href="#cb5-492"></a></span>
-<span id="cb5-493"><a href="#cb5-493"></a><span class="ss">- </span>Weather data was from the Twin Cities location, not Ordway specifically</span>
-<span id="cb5-494"><a href="#cb5-494"></a></span>
-<span id="cb5-495"><a href="#cb5-495"></a><span class="ss">- </span>There were sensor gaps in our weather data in late summer and late fall</span>
-<span id="cb5-496"><a href="#cb5-496"></a></span>
-<span id="cb5-497"><a href="#cb5-497"></a><span class="co">[</span><span class="ot">Future Work</span><span class="co">]</span>{.underline}</span>
-<span id="cb5-498"><a href="#cb5-498"></a></span>
-<span id="cb5-499"><a href="#cb5-499"></a><span class="ss">- </span>Look into why various outliers occurred</span>
-<span id="cb5-500"><a href="#cb5-500"></a></span>
-<span id="cb5-501"><a href="#cb5-501"></a><span class="ss">- </span>Find data for additional years to look at temporal patterns</span>
-<span id="cb5-502"><a href="#cb5-502"></a></span>
-<span id="cb5-503"><a href="#cb5-503"></a><span class="fu">## Slide Presentation</span></span>
-<span id="cb5-504"><a href="#cb5-504"></a></span>
-<span id="cb5-505"><a href="#cb5-505"></a><span class="fu">## Video Explanation</span></span>
-<span id="cb5-506"><a href="#cb5-506"></a></span>
-<span id="cb5-507"><a href="#cb5-507"></a><span class="dt">&lt;</span><span class="kw">h2</span><span class="dt">&gt;</span>Weather &amp; Water at the Ordway<span class="dt">&lt;/</span><span class="kw">h2</span><span class="dt">&gt;</span></span>
-<span id="cb5-508"><a href="#cb5-508"></a></span>
-<span id="cb5-509"><a href="#cb5-509"></a><span class="dt">&lt;</span><span class="kw">video</span><span class="ot"> controls width</span><span class="op">=</span><span class="st">"100%"</span><span class="ot"> style</span><span class="op">=</span><span class="st">"max-width: 960px;"</span><span class="dt">&gt;</span></span>
-<span id="cb5-510"><a href="#cb5-510"></a></span>
-<span id="cb5-511"><a href="#cb5-511"></a><span class="dt">&lt;</span><span class="kw">source</span><span class="ot"> src</span><span class="op">=</span><span class="st">"videos/weather-water-ordway.mp4"</span><span class="ot"> type</span><span class="op">=</span><span class="st">"video/mp4"</span><span class="dt">&gt;</span></span>
-<span id="cb5-512"><a href="#cb5-512"></a></span>
-<span id="cb5-513"><a href="#cb5-513"></a>Your browser does not support this video.</span>
-<span id="cb5-514"><a href="#cb5-514"></a><span class="dt">&lt;/</span><span class="kw">video</span><span class="dt">&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb24-1"><a href="#cb24-1"></a><span class="co">---</span></span>
+<span id="cb24-2"><a href="#cb24-2"></a><span class="an">title:</span><span class="co"> "Ordway Weather"</span></span>
+<span id="cb24-3"><a href="#cb24-3"></a><span class="an">editor:</span><span class="co"> </span></span>
+<span id="cb24-4"><a href="#cb24-4"></a><span class="co">  markdown: </span></span>
+<span id="cb24-5"><a href="#cb24-5"></a><span class="co">    wrap: sentence</span></span>
+<span id="cb24-6"><a href="#cb24-6"></a><span class="an">execute:</span></span>
+<span id="cb24-7"><a href="#cb24-7"></a><span class="co">  cache: true</span></span>
+<span id="cb24-8"><a href="#cb24-8"></a><span class="co">  echo: true</span></span>
+<span id="cb24-9"><a href="#cb24-9"></a><span class="co">  warning: false</span></span>
+<span id="cb24-10"><a href="#cb24-10"></a><span class="co">  error: false</span></span>
+<span id="cb24-11"><a href="#cb24-11"></a><span class="co">---</span></span>
+<span id="cb24-12"><a href="#cb24-12"></a></span>
+<span id="cb24-13"><a href="#cb24-13"></a>***Motivation***</span>
+<span id="cb24-14"><a href="#cb24-14"></a></span>
+<span id="cb24-15"><a href="#cb24-15"></a>As college students in Minnesota, we are experiencing first hand the impacts of climate change.</span>
+<span id="cb24-16"><a href="#cb24-16"></a>This year has already broken records in the latest first snowfall, and there have been insanely warm temperatures this fall.</span>
+<span id="cb24-17"><a href="#cb24-17"></a>This brings us to our interest in the connections between weather and water quality in Minnesota, specifically looking at the Ordway Field Station, an area special to many in the Macalester community.</span>
+<span id="cb24-18"><a href="#cb24-18"></a></span>
+<span id="cb24-19"><a href="#cb24-19"></a>***Research Questions***</span>
+<span id="cb24-20"><a href="#cb24-20"></a></span>
+<span id="cb24-21"><a href="#cb24-21"></a>Our research questions for this project are the following:</span>
+<span id="cb24-22"><a href="#cb24-22"></a></span>
+<span id="cb24-23"><a href="#cb24-23"></a><span class="ss">- </span>How does air temperature relate to water temperature?</span>
+<span id="cb24-24"><a href="#cb24-24"></a></span>
+<span id="cb24-25"><a href="#cb24-25"></a><span class="ss">- </span>How does rainfall impact water turbidity?</span>
+<span id="cb24-26"><a href="#cb24-26"></a></span>
+<span id="cb24-27"><a href="#cb24-27"></a><span class="ss">- </span>How does water level in the Mississippi River differ from that in River Lake?</span>
+<span id="cb24-28"><a href="#cb24-28"></a></span>
+<span id="cb24-29"><a href="#cb24-29"></a>***Background***</span>
+<span id="cb24-30"><a href="#cb24-30"></a></span>
+<span id="cb24-31"><a href="#cb24-31"></a>Firstly, we need our audience to understand our study area.</span>
+<span id="cb24-32"><a href="#cb24-32"></a>River Lake is not necessarily a lake or a river by definition, instead it is more of an inlet alongside the Mississippi River that is on the Ordway property.</span>
+<span id="cb24-33"><a href="#cb24-33"></a></span>
+<span id="cb24-34"><a href="#cb24-34"></a><span class="dt">&lt;</span><span class="kw">img</span><span class="ot"> src</span><span class="op">=</span><span class="st">"</span><span class="dv">&amp;apos;</span><span class="st">RiverLakeMap.png</span><span class="dv">&amp;apos;</span><span class="st">"</span><span class="ot"> height</span><span class="op">=</span><span class="st">"500px"</span><span class="dt">/&gt;</span></span>
+<span id="cb24-35"><a href="#cb24-35"></a></span>
+<span id="cb24-36"><a href="#cb24-36"></a>Next, we need to explain the variables that we will be using.</span>
+<span id="cb24-37"><a href="#cb24-37"></a></span>
+<span id="cb24-38"><a href="#cb24-38"></a>The following variables will be used in our research:</span>
+<span id="cb24-39"><a href="#cb24-39"></a></span>
+<span id="cb24-40"><a href="#cb24-40"></a><span class="co">[</span><span class="ot">From the Ordway Weather and Water dataset</span><span class="co">]</span>{.underline}</span>
+<span id="cb24-41"><a href="#cb24-41"></a></span>
+<span id="cb24-42"><a href="#cb24-42"></a><span class="ss">- </span>Temp F → The temperature of the water in River Lake (Fahrenheit).</span>
+<span id="cb24-43"><a href="#cb24-43"></a></span>
+<span id="cb24-44"><a href="#cb24-44"></a><span class="ss">- </span>Turb+ NTU+ → The average turbidity, or clarity of water.</span>
+<span id="cb24-45"><a href="#cb24-45"></a>  Turbidity measures how much light is being scattered/blocked as it is moving through the water (NTU).</span>
+<span id="cb24-46"><a href="#cb24-46"></a></span>
+<span id="cb24-47"><a href="#cb24-47"></a><span class="ss">- </span>ODOSat% → The optical dissolved oxygen saturation in the water (%).</span>
+<span id="cb24-48"><a href="#cb24-48"></a></span>
+<span id="cb24-49"><a href="#cb24-49"></a><span class="co">[</span><span class="ot">From the Twin Cities, Minnesota DNR dataset</span><span class="co">]</span>{.underline}</span>
+<span id="cb24-50"><a href="#cb24-50"></a></span>
+<span id="cb24-51"><a href="#cb24-51"></a><span class="ss">- </span>Average Temp → The daily average temperature of the air (Fahrenheit).</span>
+<span id="cb24-52"><a href="#cb24-52"></a><span class="ss">- </span>Precip In → The amount of precipitation (Inches).</span>
+<span id="cb24-53"><a href="#cb24-53"></a></span>
+<span id="cb24-54"><a href="#cb24-54"></a>***Data Collection***</span>
+<span id="cb24-55"><a href="#cb24-55"></a></span>
+<span id="cb24-56"><a href="#cb24-56"></a>Data was collected from two datasets.</span>
+<span id="cb24-57"><a href="#cb24-57"></a>The first was a 2013 dataset from the Ordway Field Station, taken by sensors that are placed at River Lake.</span>
+<span id="cb24-58"><a href="#cb24-58"></a>Data was taken every 30 minutes.</span>
+<span id="cb24-59"><a href="#cb24-59"></a>This dataset will be referred to as the "water dataset".</span>
+<span id="cb24-60"><a href="#cb24-60"></a>The second was a 2013 dataset from the Minnesota DNR station in the Twin Cities.</span>
+<span id="cb24-61"><a href="#cb24-61"></a>Data was taken daily.</span>
+<span id="cb24-62"><a href="#cb24-62"></a>This datset wil be referred to as the "weather dataset".</span>
+<span id="cb24-63"><a href="#cb24-63"></a></span>
+<span id="cb24-64"><a href="#cb24-64"></a>There were 70 days in the fall that were missing from the water dataset due to the sensor being offline.</span>
+<span id="cb24-65"><a href="#cb24-65"></a>Therefore in cleaning the data these days were removed from the weather dataset.</span>
+<span id="cb24-66"><a href="#cb24-66"></a>Additionally, the water dataset was cleaned so that there was only one reading for each day, instead of one every 30 minutes.</span>
+<span id="cb24-67"><a href="#cb24-67"></a></span>
+<span id="cb24-68"><a href="#cb24-68"></a>After each dataset was individually cleaned, the two were merged together for analysis.</span>
+<span id="cb24-69"><a href="#cb24-69"></a>In merging, the date and time variable had to be adjusted as they were classified as two separate types prior.</span>
+<span id="cb24-70"><a href="#cb24-70"></a></span>
+<span id="cb24-71"><a href="#cb24-71"></a>***Data Insights***</span>
+<span id="cb24-72"><a href="#cb24-72"></a></span>
+<span id="cb24-73"><a href="#cb24-73"></a>The follow packages were used to complete analysis:</span>
+<span id="cb24-74"><a href="#cb24-74"></a></span>
+<span id="cb24-77"><a href="#cb24-77"></a><span class="in">```{r}</span></span>
+<span id="cb24-78"><a href="#cb24-78"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb24-79"><a href="#cb24-79"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb24-80"><a href="#cb24-80"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb24-81"><a href="#cb24-81"></a><span class="fu">library</span>(showtext)</span>
+<span id="cb24-82"><a href="#cb24-82"></a><span class="fu">library</span>(sysfonts)</span>
+<span id="cb24-83"><a href="#cb24-83"></a></span>
+<span id="cb24-84"><a href="#cb24-84"></a><span class="fu">font_add_google</span>(<span class="st">"Cabin"</span>)</span>
+<span id="cb24-85"><a href="#cb24-85"></a><span class="fu">font_add_google</span>(<span class="st">"Outfit"</span>)</span>
+<span id="cb24-86"><a href="#cb24-86"></a><span class="fu">showtext_auto</span>()</span>
+<span id="cb24-87"><a href="#cb24-87"></a></span>
+<span id="cb24-88"><a href="#cb24-88"></a><span class="fu">library</span>(ggtext)</span>
+<span id="cb24-89"><a href="#cb24-89"></a><span class="fu">library</span>(gt)</span>
+<span id="cb24-90"><a href="#cb24-90"></a><span class="in">```</span></span>
+<span id="cb24-91"><a href="#cb24-91"></a></span>
+<span id="cb24-92"><a href="#cb24-92"></a>The data was loaded in as the following:</span>
+<span id="cb24-93"><a href="#cb24-93"></a></span>
+<span id="cb24-96"><a href="#cb24-96"></a><span class="in">```{r}</span></span>
+<span id="cb24-97"><a href="#cb24-97"></a>water <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/processed/ordway_2013_water.csv"</span>)</span>
+<span id="cb24-98"><a href="#cb24-98"></a>weather <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/processed/weather1.csv"</span>)</span>
+<span id="cb24-99"><a href="#cb24-99"></a><span class="in">```</span></span>
+<span id="cb24-100"><a href="#cb24-100"></a></span>
+<span id="cb24-101"><a href="#cb24-101"></a><span class="co">[</span><span class="ot">How does air temperature relate to water temperature?</span><span class="co">]</span>{.underline}</span>
+<span id="cb24-102"><a href="#cb24-102"></a></span>
+<span id="cb24-105"><a href="#cb24-105"></a><span class="in">```{r}</span></span>
+<span id="cb24-106"><a href="#cb24-106"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb24-107"><a href="#cb24-107"></a>  <span class="fu">mutate</span>(<span class="at">date_time =</span> <span class="fu">mdy_hm</span>(date_time))</span>
+<span id="cb24-108"><a href="#cb24-108"></a></span>
+<span id="cb24-109"><a href="#cb24-109"></a>water_daily <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span></span>
+<span id="cb24-110"><a href="#cb24-110"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span></span>
+<span id="cb24-111"><a href="#cb24-111"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span></span>
+<span id="cb24-112"><a href="#cb24-112"></a>  <span class="fu">summarize</span>(<span class="at">water_temp =</span> <span class="fu">mean</span>(temp_f, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb24-113"><a href="#cb24-113"></a>  <span class="fu">mutate</span>(<span class="at">water_temp =</span> <span class="fu">ifelse</span>(<span class="fu">is.nan</span>(water_temp), <span class="cn">NA</span>, water_temp))</span>
+<span id="cb24-114"><a href="#cb24-114"></a><span class="in">```</span></span>
+<span id="cb24-115"><a href="#cb24-115"></a></span>
+<span id="cb24-118"><a href="#cb24-118"></a><span class="in">```{r}</span></span>
+<span id="cb24-119"><a href="#cb24-119"></a>temps <span class="ot">&lt;-</span> weather <span class="sc">|&gt;</span></span>
+<span id="cb24-120"><a href="#cb24-120"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">ymd</span>(Date)) <span class="sc">|&gt;</span></span>
+<span id="cb24-121"><a href="#cb24-121"></a>  <span class="fu">select</span>(date, <span class="at">air_temp =</span> average_temp) <span class="sc">|&gt;</span></span>
+<span id="cb24-122"><a href="#cb24-122"></a>  <span class="fu">left_join</span>(water_daily, <span class="at">by =</span> <span class="st">"date"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-123"><a href="#cb24-123"></a>  <span class="fu">mutate</span>(<span class="at">season =</span> <span class="fu">case_when</span>(</span>
+<span id="cb24-124"><a href="#cb24-124"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Winter"</span>,</span>
+<span id="cb24-125"><a href="#cb24-125"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>         <span class="sc">~</span> <span class="st">"Spring"</span>,</span>
+<span id="cb24-126"><a href="#cb24-126"></a>    <span class="fu">month</span>(date) <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>         <span class="sc">~</span> <span class="st">"Summer"</span>,</span>
+<span id="cb24-127"><a href="#cb24-127"></a>    <span class="cn">TRUE</span>                         <span class="sc">~</span> <span class="st">"Fall"</span></span>
+<span id="cb24-128"><a href="#cb24-128"></a>  ),</span>
+<span id="cb24-129"><a href="#cb24-129"></a>  <span class="at">season =</span> <span class="fu">factor</span>(season, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Winter"</span>, <span class="st">"Spring"</span>, <span class="st">"Summer"</span>, <span class="st">"Fall"</span>)))</span>
+<span id="cb24-130"><a href="#cb24-130"></a></span>
+<span id="cb24-131"><a href="#cb24-131"></a><span class="fu">head</span>(temps)</span>
+<span id="cb24-132"><a href="#cb24-132"></a></span>
+<span id="cb24-133"><a href="#cb24-133"></a><span class="co"># Days with both air and water temperature (should be 295)</span></span>
+<span id="cb24-134"><a href="#cb24-134"></a><span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(temps<span class="sc">$</span>water_temp))</span>
+<span id="cb24-135"><a href="#cb24-135"></a><span class="in">```</span></span>
+<span id="cb24-136"><a href="#cb24-136"></a></span>
+<span id="cb24-137"><a href="#cb24-137"></a>We combined the weather and water-quality data sets using the date so we could compare daily air and water temperatures.</span>
+<span id="cb24-138"><a href="#cb24-138"></a>We also grouped each observation into a season (Winter, Spring, Summer, or Fall).</span>
+<span id="cb24-139"><a href="#cb24-139"></a></span>
+<span id="cb24-140"><a href="#cb24-140"></a>There were 295 days with recorded water temperatures in 2013.</span>
+<span id="cb24-141"><a href="#cb24-141"></a>These are the observations we can use for our analysis.</span>
+<span id="cb24-142"><a href="#cb24-142"></a></span>
+<span id="cb24-145"><a href="#cb24-145"></a><span class="in">```{r}</span></span>
+<span id="cb24-146"><a href="#cb24-146"></a><span class="co">#| fig.showtext: true</span></span>
+<span id="cb24-147"><a href="#cb24-147"></a><span class="co">#| fig-width: 13</span></span>
+<span id="cb24-148"><a href="#cb24-148"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb24-149"><a href="#cb24-149"></a>temps <span class="sc">|&gt;</span></span>
+<span id="cb24-150"><a href="#cb24-150"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(air_temp, water_temp), <span class="at">names_to =</span> <span class="st">"type"</span>, <span class="at">values_to =</span> <span class="st">"temp"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-151"><a href="#cb24-151"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="fu">recode</span>(type,</span>
+<span id="cb24-152"><a href="#cb24-152"></a>                       <span class="at">air_temp =</span> <span class="st">"Air (Twin Cities)"</span>,</span>
+<span id="cb24-153"><a href="#cb24-153"></a>                       <span class="at">water_temp =</span> <span class="st">"Water (River Lake)"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb24-154"><a href="#cb24-154"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> temp, <span class="at">color =</span> type)) <span class="sc">+</span></span>
+<span id="cb24-155"><a href="#cb24-155"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">32</span>, <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">color =</span> <span class="st">"gray50"</span>) <span class="sc">+</span></span>
+<span id="cb24-156"><a href="#cb24-156"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb24-157"><a href="#cb24-157"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Air (Twin Cities)"</span> <span class="ot">=</span> <span class="st">"#D55E00"</span>,</span>
+<span id="cb24-158"><a href="#cb24-158"></a>                                <span class="st">"Water (River Lake)"</span> <span class="ot">=</span> <span class="st">"#3D5A80"</span>)) <span class="sc">+</span></span>
+<span id="cb24-159"><a href="#cb24-159"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"1 month"</span>, <span class="at">date_labels =</span> <span class="st">"%b"</span>,</span>
+<span id="cb24-160"><a href="#cb24-160"></a>               <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.15</span>))) <span class="sc">+</span></span>
+<span id="cb24-161"><a href="#cb24-161"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> \(d) d <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(temp)) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(type) <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(date, <span class="at">n =</span> <span class="dv">1</span>),</span>
+<span id="cb24-162"><a href="#cb24-162"></a>            <span class="fu">aes</span>(<span class="at">label =</span> type), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">nudge_x =</span> <span class="dv">5</span>, <span class="at">size =</span> <span class="fl">4.5</span>,</span>
+<span id="cb24-163"><a href="#cb24-163"></a>            <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
+<span id="cb24-164"><a href="#cb24-164"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Daily Average &lt;span style='color:#D55E00'&gt;Air&lt;/span&gt; and &lt;span style='color:#3D5A80'&gt;Water&lt;/span&gt; Temperature in 2013"</span>,</span>
+<span id="cb24-165"><a href="#cb24-165"></a>       <span class="at">subtitle =</span> <span class="st">"Water follows air temperature, but smoother and a bit lagged. (dotted line = 32°F)"</span>,</span>
+<span id="cb24-166"><a href="#cb24-166"></a>       <span class="at">caption =</span> <span class="st">"Created by Shaylee O’Grady on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>,</span>
+<span id="cb24-167"><a href="#cb24-167"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Temperature (°F)"</span>, <span class="at">color =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb24-168"><a href="#cb24-168"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>, <span class="at">base_family =</span> <span class="st">"Cabin"</span>) <span class="sc">+</span></span>
+<span id="cb24-169"><a href="#cb24-169"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> ggtext<span class="sc">::</span><span class="fu">element_markdown</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb24-170"><a href="#cb24-170"></a>        <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">8</span>, <span class="at">color =</span> <span class="st">"grey60"</span>, <span class="at">hjust =</span> <span class="dv">0</span>),</span>
+<span id="cb24-171"><a href="#cb24-171"></a>        <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb24-172"><a href="#cb24-172"></a>        <span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-173"><a href="#cb24-173"></a>        <span class="at">panel.grid.minor.x =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb24-174"><a href="#cb24-174"></a><span class="in">```</span></span>
+<span id="cb24-175"><a href="#cb24-175"></a></span>
+<span id="cb24-176"><a href="#cb24-176"></a>This graph shows the daily average temperature across 2013.</span>
+<span id="cb24-177"><a href="#cb24-177"></a>The date by month runs along the bottom, and temperature in °F is up the side.</span>
+<span id="cb24-178"><a href="#cb24-178"></a></span>
+<span id="cb24-179"><a href="#cb24-179"></a>The orange line is air temperature in the Twin Cities, the blue line is water temperature in River Lake, and the dotted line marks freezing (32°F).</span>
+<span id="cb24-180"><a href="#cb24-180"></a>The water temperature follows the air temperature, but its line is smoother and lags a bit behind.</span>
+<span id="cb24-181"><a href="#cb24-181"></a>That's because water holds onto heat, so it doesn't react to every warm or cold day.</span>
+<span id="cb24-182"><a href="#cb24-182"></a></span>
+<span id="cb24-183"><a href="#cb24-183"></a>The gaps in the blue line are days when we're missing water data.</span>
+<span id="cb24-184"><a href="#cb24-184"></a></span>
+<span id="cb24-187"><a href="#cb24-187"></a><span class="in">```{r}</span></span>
+<span id="cb24-188"><a href="#cb24-188"></a><span class="fu">ggplot</span>(temps, <span class="fu">aes</span>(<span class="at">x =</span> air_temp, <span class="at">y =</span> water_temp)) <span class="sc">+</span></span>
+<span id="cb24-189"><a href="#cb24-189"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> season), <span class="at">size =</span> <span class="fl">2.3</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb24-190"><a href="#cb24-190"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb24-191"><a href="#cb24-191"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Winter =</span> <span class="st">"#0070B2"</span>, <span class="at">Spring =</span> <span class="st">"#009E73"</span>,</span>
+<span id="cb24-192"><a href="#cb24-192"></a>                                <span class="at">Summer =</span> <span class="st">"#CC79A7"</span>, <span class="at">Fall =</span> <span class="st">"#E69F00"</span>)) <span class="sc">+</span></span>
+<span id="cb24-193"><a href="#cb24-193"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Warmer air means warmer water, until winter hits freezing"</span>,</span>
+<span id="cb24-194"><a href="#cb24-194"></a>       <span class="at">subtitle =</span> <span class="st">"Each point is one day in 2013. r = 0.92"</span>,</span>
+<span id="cb24-195"><a href="#cb24-195"></a>       <span class="at">caption =</span> <span class="st">"Created by Shaylee O’Grady on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>,</span>
+<span id="cb24-196"><a href="#cb24-196"></a>       <span class="at">x =</span> <span class="st">"Daily average air temperature (°F)"</span>,</span>
+<span id="cb24-197"><a href="#cb24-197"></a>       <span class="at">y =</span> <span class="st">"Daily average water temperature (°F)"</span>,</span>
+<span id="cb24-198"><a href="#cb24-198"></a>       <span class="at">color =</span> <span class="st">"Season"</span>) <span class="sc">+</span></span>
+<span id="cb24-199"><a href="#cb24-199"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>) <span class="sc">+</span></span>
+<span id="cb24-200"><a href="#cb24-200"></a>  <span class="fu">theme</span>(<span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">8</span>, <span class="at">color =</span> <span class="st">"grey60"</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span>
+<span id="cb24-201"><a href="#cb24-201"></a></span>
+<span id="cb24-202"><a href="#cb24-202"></a><span class="fu">ggsave</span>(<span class="st">"visual2_scatter.png"</span>, <span class="at">width =</span> <span class="fl">8.5</span>, <span class="at">height =</span> <span class="fl">6.5</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span>
+<span id="cb24-203"><a href="#cb24-203"></a><span class="in">```</span></span>
+<span id="cb24-204"><a href="#cb24-204"></a></span>
+<span id="cb24-205"><a href="#cb24-205"></a>My second graph compares the two directly.</span>
+<span id="cb24-206"><a href="#cb24-206"></a>Air temperature is along the bottom, water temperature is up the side, and each dot is one day, colored by season.</span>
+<span id="cb24-207"><a href="#cb24-207"></a></span>
+<span id="cb24-208"><a href="#cb24-208"></a>There's a strong relationship, with a correlation of 0.92, but it isn't a straight line.</span>
+<span id="cb24-209"><a href="#cb24-209"></a>When the air is below about 30°F, the water stays flat near freezing, because ice insulates the lake.</span>
+<span id="cb24-210"><a href="#cb24-210"></a>Once the air rises above 30°F, the water warms steadily with it.</span>
+<span id="cb24-211"><a href="#cb24-211"></a></span>
+<span id="cb24-212"><a href="#cb24-212"></a>There's also a seasonal pattern.</span>
+<span id="cb24-213"><a href="#cb24-213"></a>At the same air temperature, spring days fall below the trend line because the water is still cold from winter, and fall days sit above it because the water is still holding summer heat.</span>
+<span id="cb24-214"><a href="#cb24-214"></a>That's the same lag we saw in the first graph.</span>
+<span id="cb24-215"><a href="#cb24-215"></a></span>
+<span id="cb24-216"><a href="#cb24-216"></a>*So air temperature strongly drives water temperature, just with a lag and a winter floor.*</span>
+<span id="cb24-217"><a href="#cb24-217"></a></span>
+<span id="cb24-218"><a href="#cb24-218"></a>That matters for our big question because water temperature affects things like oxygen and algae, which makes it the link between weather and water quality.</span>
+<span id="cb24-219"><a href="#cb24-219"></a></span>
+<span id="cb24-220"><a href="#cb24-220"></a>Next, we will explore our second sub-question.</span>
+<span id="cb24-221"><a href="#cb24-221"></a></span>
+<span id="cb24-222"><a href="#cb24-222"></a><span class="co">[</span><span class="ot">How does rainfall impact water turbidity?</span><span class="co">]</span>{.underline}</span>
+<span id="cb24-223"><a href="#cb24-223"></a></span>
+<span id="cb24-224"><a href="#cb24-224"></a>The data for this section was cleaned in the following order:</span>
+<span id="cb24-225"><a href="#cb24-225"></a></span>
+<span id="cb24-226"><a href="#cb24-226"></a>Merge all data in the water dataset from the same days to only have one entry for each variable.</span>
+<span id="cb24-227"><a href="#cb24-227"></a></span>
+<span id="cb24-230"><a href="#cb24-230"></a><span class="in">```{r}</span></span>
+<span id="cb24-231"><a href="#cb24-231"></a>water <span class="ot">&lt;-</span> water <span class="sc">%&gt;%</span></span>
+<span id="cb24-232"><a href="#cb24-232"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">as_date</span>(<span class="fu">ymd_hms</span>(date_time))) <span class="sc">%&gt;%</span></span>
+<span id="cb24-233"><a href="#cb24-233"></a>  <span class="fu">group_by</span>(Date) <span class="sc">%&gt;%</span></span>
+<span id="cb24-234"><a href="#cb24-234"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb24-235"><a href="#cb24-235"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb24-236"><a href="#cb24-236"></a><span class="in">```</span></span>
+<span id="cb24-237"><a href="#cb24-237"></a></span>
+<span id="cb24-238"><a href="#cb24-238"></a>Merge the datsets together.</span>
+<span id="cb24-239"><a href="#cb24-239"></a></span>
+<span id="cb24-242"><a href="#cb24-242"></a><span class="in">```{r}</span></span>
+<span id="cb24-243"><a href="#cb24-243"></a>weather <span class="ot">&lt;-</span> weather <span class="sc">%&gt;%</span></span>
+<span id="cb24-244"><a href="#cb24-244"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">as.Date</span>(Date))</span>
+<span id="cb24-245"><a href="#cb24-245"></a></span>
+<span id="cb24-246"><a href="#cb24-246"></a>weather_water_turb <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(weather, water, <span class="at">by =</span> <span class="st">"Date"</span>)</span>
+<span id="cb24-247"><a href="#cb24-247"></a><span class="in">```</span></span>
+<span id="cb24-248"><a href="#cb24-248"></a></span>
+<span id="cb24-249"><a href="#cb24-249"></a>First a plot was created to explore the general relationship between rainfall and turbidity.</span>
+<span id="cb24-250"><a href="#cb24-250"></a></span>
+<span id="cb24-253"><a href="#cb24-253"></a><span class="in">```{r}</span></span>
+<span id="cb24-254"><a href="#cb24-254"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
+<span id="cb24-255"><a href="#cb24-255"></a>  </span>
+<span id="cb24-256"><a href="#cb24-256"></a>  <span class="fu">filter</span>(precip_in <span class="sc">!=</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb24-257"><a href="#cb24-257"></a>  </span>
+<span id="cb24-258"><a href="#cb24-258"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> precip_in, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
+<span id="cb24-259"><a href="#cb24-259"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"#CC79A7"</span>) <span class="sc">+</span></span>
+<span id="cb24-260"><a href="#cb24-260"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
+<span id="cb24-261"><a href="#cb24-261"></a>  </span>
+<span id="cb24-262"><a href="#cb24-262"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Precipitation (in)"</span>, <span class="at">y =</span> <span class="st">"Turbidity (ntu)"</span>, <span class="at">title =</span> <span class="st">"The Impact Precipitation has on Turbidity"</span>, <span class="at">subtitle =</span> <span class="st">"There are 3 notable outliers"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>) <span class="sc">+</span></span>
+<span id="cb24-263"><a href="#cb24-263"></a>  </span>
+<span id="cb24-264"><a href="#cb24-264"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb24-265"><a href="#cb24-265"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-266"><a href="#cb24-266"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>,</span>
+<span id="cb24-267"><a href="#cb24-267"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
+<span id="cb24-268"><a href="#cb24-268"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb24-269"><a href="#cb24-269"></a>    <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>),</span>
+<span id="cb24-270"><a href="#cb24-270"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>)</span>
+<span id="cb24-271"><a href="#cb24-271"></a>  )</span>
+<span id="cb24-272"><a href="#cb24-272"></a><span class="in">```</span></span>
+<span id="cb24-273"><a href="#cb24-273"></a></span>
+<span id="cb24-274"><a href="#cb24-274"></a>This plot showed a very weak, positive, linear relationship.</span>
+<span id="cb24-275"><a href="#cb24-275"></a>Additionally it was seen that there were 3 outliers.</span>
+<span id="cb24-276"><a href="#cb24-276"></a></span>
+<span id="cb24-277"><a href="#cb24-277"></a>Next, a boxplot was created to help determine more clear conclusions.</span>
+<span id="cb24-278"><a href="#cb24-278"></a>Precipitation was split into 4 classes and then compared to turbidity.</span>
+<span id="cb24-279"><a href="#cb24-279"></a></span>
+<span id="cb24-282"><a href="#cb24-282"></a><span class="in">```{r}</span></span>
+<span id="cb24-283"><a href="#cb24-283"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
+<span id="cb24-284"><a href="#cb24-284"></a>  </span>
+<span id="cb24-285"><a href="#cb24-285"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(precip_in), <span class="sc">!</span><span class="fu">is.na</span>(turb_ntu)) <span class="sc">%&gt;%</span></span>
+<span id="cb24-286"><a href="#cb24-286"></a>  </span>
+<span id="cb24-287"><a href="#cb24-287"></a>  <span class="fu">mutate</span>(<span class="at">rain_level =</span> <span class="fu">case_when</span>(</span>
+<span id="cb24-288"><a href="#cb24-288"></a>    precip_in <span class="sc">==</span> <span class="dv">0</span>      <span class="sc">~</span> <span class="st">"None (0 in)"</span>,</span>
+<span id="cb24-289"><a href="#cb24-289"></a>    precip_in <span class="sc">&lt;=</span> <span class="fl">0.25</span>   <span class="sc">~</span> <span class="st">"Light (0.01–0.25 in)"</span>,</span>
+<span id="cb24-290"><a href="#cb24-290"></a>    precip_in <span class="sc">&lt;=</span> <span class="fl">0.75</span>   <span class="sc">~</span> <span class="st">"Moderate (0.26–0.75 in)"</span>,</span>
+<span id="cb24-291"><a href="#cb24-291"></a>    <span class="cn">TRUE</span>             <span class="sc">~</span> <span class="st">"Heavy (&gt; 0.75 in)"</span></span>
+<span id="cb24-292"><a href="#cb24-292"></a>  ),</span>
+<span id="cb24-293"><a href="#cb24-293"></a>  </span>
+<span id="cb24-294"><a href="#cb24-294"></a>  <span class="at">rain_level =</span> <span class="fu">factor</span>(rain_level, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb24-295"><a href="#cb24-295"></a>    <span class="st">"None (0 in)"</span>, <span class="st">"Light (0.01–0.25 in)"</span>, <span class="st">"Moderate (0.26–0.75 in)"</span>, <span class="st">"Heavy (&gt; 0.75 in)"</span></span>
+<span id="cb24-296"><a href="#cb24-296"></a>  ))) <span class="sc">%&gt;%</span></span>
+<span id="cb24-297"><a href="#cb24-297"></a>  </span>
+<span id="cb24-298"><a href="#cb24-298"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rain_level, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
+<span id="cb24-299"><a href="#cb24-299"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.shape =</span> <span class="cn">NA</span>, <span class="at">fill =</span> <span class="st">"#E69F00"</span>, <span class="at">color =</span><span class="st">"#0072B2"</span>) <span class="sc">+</span></span>
+<span id="cb24-300"><a href="#cb24-300"></a>  <span class="fu">labs</span>(</span>
+<span id="cb24-301"><a href="#cb24-301"></a>    <span class="at">title =</span> <span class="st">"Turbidity Across Precipitation Levels"</span>, <span class="at">subtitle =</span> <span class="st">"Precipitation was split into 4 classes: None, Light, Moderate, and Heavy"</span>, <span class="at">y =</span> <span class="st">"Turbidity (NTU)"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>) <span class="sc">+</span></span>
+<span id="cb24-302"><a href="#cb24-302"></a></span>
+<span id="cb24-303"><a href="#cb24-303"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">40</span>)) <span class="sc">+</span></span>
+<span id="cb24-304"><a href="#cb24-304"></a>  </span>
+<span id="cb24-305"><a href="#cb24-305"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb24-306"><a href="#cb24-306"></a>  <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-307"><a href="#cb24-307"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>,</span>
+<span id="cb24-308"><a href="#cb24-308"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
+<span id="cb24-309"><a href="#cb24-309"></a>    <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-310"><a href="#cb24-310"></a>    <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-311"><a href="#cb24-311"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-312"><a href="#cb24-312"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>),</span>
+<span id="cb24-313"><a href="#cb24-313"></a>    <span class="at">axis.title.x =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb24-314"><a href="#cb24-314"></a><span class="in">```</span></span>
+<span id="cb24-315"><a href="#cb24-315"></a></span>
+<span id="cb24-316"><a href="#cb24-316"></a>We can see that while all four categories have broad ranges, as the rain increases the mean turbidity tends to increase as well.</span>
+<span id="cb24-317"><a href="#cb24-317"></a></span>
+<span id="cb24-318"><a href="#cb24-318"></a>Finally, a scatter plot was recreated to explore the impact that seasons have on the relationship between precipitation and turbidity.</span>
+<span id="cb24-319"><a href="#cb24-319"></a></span>
+<span id="cb24-322"><a href="#cb24-322"></a><span class="in">```{r}</span></span>
+<span id="cb24-323"><a href="#cb24-323"></a>weather_water_turb <span class="sc">%&gt;%</span></span>
+<span id="cb24-324"><a href="#cb24-324"></a>  </span>
+<span id="cb24-325"><a href="#cb24-325"></a>  <span class="fu">mutate</span>(<span class="at">season =</span> <span class="fu">factor</span>(<span class="fu">case_when</span>(</span>
+<span id="cb24-326"><a href="#cb24-326"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Winter"</span>,</span>
+<span id="cb24-327"><a href="#cb24-327"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>         <span class="sc">~</span> <span class="st">"Spring"</span>,</span>
+<span id="cb24-328"><a href="#cb24-328"></a>    <span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>         <span class="sc">~</span> <span class="st">"Summer"</span>,</span>
+<span id="cb24-329"><a href="#cb24-329"></a>    <span class="cn">TRUE</span>                         <span class="sc">~</span> <span class="st">"Fall"</span></span>
+<span id="cb24-330"><a href="#cb24-330"></a>  ), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Winter"</span>, <span class="st">"Spring"</span>, <span class="st">"Summer"</span>, <span class="st">"Fall"</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb24-331"><a href="#cb24-331"></a>  </span>
+<span id="cb24-332"><a href="#cb24-332"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> precip_in, <span class="at">y =</span> turb_ntu)) <span class="sc">+</span></span>
+<span id="cb24-333"><a href="#cb24-333"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> season)) <span class="sc">+</span></span>
+<span id="cb24-334"><a href="#cb24-334"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> season) <span class="sc">+</span></span>
+<span id="cb24-335"><a href="#cb24-335"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"grey"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb24-336"><a href="#cb24-336"></a>  </span>
+<span id="cb24-337"><a href="#cb24-337"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Winter =</span> <span class="st">"#0070B2"</span>, <span class="at">Spring =</span> <span class="st">"#009E73"</span>,</span>
+<span id="cb24-338"><a href="#cb24-338"></a>                                <span class="at">Summer =</span> <span class="st">"#CC79A7"</span>, <span class="at">Fall =</span> <span class="st">"#E69F00"</span>)) <span class="sc">+</span></span>
+<span id="cb24-339"><a href="#cb24-339"></a>  </span>
+<span id="cb24-340"><a href="#cb24-340"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Precipitation (in)"</span>, <span class="at">y =</span> <span class="st">"Turbidity (ntu)"</span>, <span class="at">title =</span> <span class="st">"The Impact Precipitation has on Turbidity by Season"</span>, <span class="at">subtitle =</span> <span class="st">"Fall has fewer points due to missing data"</span>, <span class="at">caption =</span> <span class="st">"Created by Eliza Palmer on December 7, 2026 | Source: Minnesota DNR &amp; Katherine Ordway Field Station"</span>, <span class="at">color =</span> <span class="st">"Season"</span>) <span class="sc">+</span></span>
+<span id="cb24-341"><a href="#cb24-341"></a>  </span>
+<span id="cb24-342"><a href="#cb24-342"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb24-343"><a href="#cb24-343"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-344"><a href="#cb24-344"></a>        <span class="at">plot.title.position =</span> <span class="st">"plot"</span>, <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>, <span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb24-345"><a href="#cb24-345"></a>        <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Outfit"</span>, <span class="at">face =</span> <span class="st">"bold"</span>), </span>
+<span id="cb24-346"><a href="#cb24-346"></a>        <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-347"><a href="#cb24-347"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-348"><a href="#cb24-348"></a>        <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-349"><a href="#cb24-349"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-350"><a href="#cb24-350"></a>        <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-351"><a href="#cb24-351"></a>        <span class="at">legend.text =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>), </span>
+<span id="cb24-352"><a href="#cb24-352"></a>        <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">family =</span> <span class="st">"Cabin"</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">color =</span> <span class="st">"grey"</span>))</span>
+<span id="cb24-353"><a href="#cb24-353"></a><span class="in">```</span></span>
+<span id="cb24-354"><a href="#cb24-354"></a></span>
+<span id="cb24-355"><a href="#cb24-355"></a>We can see that in the summer there were a few days with much higher precipitation and much higher turbidity, causing a positive relationship.</span>
+<span id="cb24-356"><a href="#cb24-356"></a>Spring appears to have a slightly negative relationship, which would be interesting to explore, however the points all tend to be very clustered.</span>
+<span id="cb24-357"><a href="#cb24-357"></a></span>
+<span id="cb24-358"><a href="#cb24-358"></a><span class="co">[</span><span class="ot">What is the relationship between water temperature and dissolved oxygen variables in River Lake?</span><span class="co">]</span>{.underline}</span>
+<span id="cb24-359"><a href="#cb24-359"></a></span>
+<span id="cb24-360"><a href="#cb24-360"></a>First, the weather and water datasets were joined, aggregated to daily averages, and subsetted to the first six months of the year.</span>
+<span id="cb24-361"><a href="#cb24-361"></a>Dissolved oxygen data is sparse for the second half of the year, so we decided to focus on the first six months since they had complete data.</span>
+<span id="cb24-362"><a href="#cb24-362"></a>This allows us to see a more complete picture of any patterns or trends.</span>
+<span id="cb24-363"><a href="#cb24-363"></a></span>
+<span id="cb24-366"><a href="#cb24-366"></a><span class="in">```{r}</span></span>
+<span id="cb24-367"><a href="#cb24-367"></a><span class="co"># load in datasets</span></span>
+<span id="cb24-368"><a href="#cb24-368"></a>weather <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/processed/weather1.csv"</span>)</span>
+<span id="cb24-369"><a href="#cb24-369"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/processed/ordway_2013_water.csv"</span>)</span>
+<span id="cb24-370"><a href="#cb24-370"></a></span>
+<span id="cb24-371"><a href="#cb24-371"></a><span class="co"># rename temp_f to water_temp_f</span></span>
+<span id="cb24-372"><a href="#cb24-372"></a>water <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb24-373"><a href="#cb24-373"></a>  <span class="fu">rename</span>(<span class="at">water_temp_f =</span> temp_f)</span>
+<span id="cb24-374"><a href="#cb24-374"></a></span>
+<span id="cb24-375"><a href="#cb24-375"></a><span class="co"># aggregate water data to daily averages; keep relevant variables</span></span>
+<span id="cb24-376"><a href="#cb24-376"></a>water_PM5 <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span> </span>
+<span id="cb24-377"><a href="#cb24-377"></a>  <span class="fu">mutate</span>(<span class="at">date =</span> <span class="fu">as_date</span>(date_time)) <span class="sc">|&gt;</span> </span>
+<span id="cb24-378"><a href="#cb24-378"></a>  <span class="fu">select</span>(<span class="sc">-</span>date_time) <span class="sc">|&gt;</span> </span>
+<span id="cb24-379"><a href="#cb24-379"></a>  <span class="fu">group_by</span>(date) <span class="sc">|&gt;</span> </span>
+<span id="cb24-380"><a href="#cb24-380"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="at">.cols =</span> water_temp_f<span class="sc">:</span>level_m, \(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.names =</span> <span class="st">"mean_{.col}"</span>))</span>
+<span id="cb24-381"><a href="#cb24-381"></a></span>
+<span id="cb24-382"><a href="#cb24-382"></a><span class="co"># check dimensions</span></span>
+<span id="cb24-383"><a href="#cb24-383"></a><span class="fu">dim</span>(water_PM5)</span>
+<span id="cb24-384"><a href="#cb24-384"></a></span>
+<span id="cb24-385"><a href="#cb24-385"></a><span class="co"># join datasets by date</span></span>
+<span id="cb24-386"><a href="#cb24-386"></a>weather_water <span class="ot">&lt;-</span> water_PM5 <span class="sc">|&gt;</span> </span>
+<span id="cb24-387"><a href="#cb24-387"></a>  <span class="fu">inner_join</span>(weather, <span class="at">by =</span> <span class="fu">join_by</span>(<span class="st">"date"</span> <span class="sc">==</span> <span class="st">"Date"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb24-388"><a href="#cb24-388"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(date, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb24-389"><a href="#cb24-389"></a></span>
+<span id="cb24-390"><a href="#cb24-390"></a><span class="co"># check dimensions once joined</span></span>
+<span id="cb24-391"><a href="#cb24-391"></a><span class="fu">dim</span>(weather_water)</span>
+<span id="cb24-392"><a href="#cb24-392"></a><span class="in">```</span></span>
+<span id="cb24-393"><a href="#cb24-393"></a></span>
+<span id="cb24-394"><a href="#cb24-394"></a>Then, to explore the relationship between water temperature and dissolved oxygen saturation, we created a scatterplot of dissolved oxygen (DO) saturation vs water temperature, colored by the first 6 months of the year.</span>
+<span id="cb24-395"><a href="#cb24-395"></a>On the scatterplot, the x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily DO saturation, in percentage.</span>
+<span id="cb24-396"><a href="#cb24-396"></a></span>
+<span id="cb24-397"><a href="#cb24-397"></a><span class="in">```{r DO-sat}</span></span>
+<span id="cb24-398"><a href="#cb24-398"></a><span class="co"># mean daily ODO saturation vs. mean daily water temp</span></span>
+<span id="cb24-399"><a href="#cb24-399"></a>weather_water <span class="sc">|&gt;</span> </span>
+<span id="cb24-400"><a href="#cb24-400"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb24-401"><a href="#cb24-401"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_sat_pct, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
+<span id="cb24-402"><a href="#cb24-402"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb24-403"><a href="#cb24-403"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb24-404"><a href="#cb24-404"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
+<span id="cb24-405"><a href="#cb24-405"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO Saturation (%)"</span>,</span>
+<span id="cb24-406"><a href="#cb24-406"></a>       <span class="at">title =</span> <span class="st">"Dissolved Oxygen (DO) Saturation vs. Water Temp, Month"</span>,</span>
+<span id="cb24-407"><a href="#cb24-407"></a>       <span class="at">subtitle =</span> <span class="st">"Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis"</span>) <span class="sc">+</span></span>
+<span id="cb24-408"><a href="#cb24-408"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb24-409"><a href="#cb24-409"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-410"><a href="#cb24-410"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb24-411"><a href="#cb24-411"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
+<span id="cb24-412"><a href="#cb24-412"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
+<span id="cb24-413"><a href="#cb24-413"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-414"><a href="#cb24-414"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-415"><a href="#cb24-415"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb24-416"><a href="#cb24-416"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">15</span>)),</span>
+<span id="cb24-417"><a href="#cb24-417"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-418"><a href="#cb24-418"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-419"><a href="#cb24-419"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb24-420"><a href="#cb24-420"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
+<span id="cb24-421"><a href="#cb24-421"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-422"><a href="#cb24-422"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb24-423"><a href="#cb24-423"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
+<span id="cb24-424"><a href="#cb24-424"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-425"><a href="#cb24-425"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
+<span id="cb24-426"><a href="#cb24-426"></a>      )</span>
+<span id="cb24-427"><a href="#cb24-427"></a></span>
+<span id="cb24-428"><a href="#cb24-428"></a><span class="co"># ggsave("../figures/DO_sat_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span>
+<span id="cb24-429"><a href="#cb24-429"></a><span class="in">```</span></span>
+<span id="cb24-430"><a href="#cb24-430"></a></span>
+<span id="cb24-431"><a href="#cb24-431"></a>It is well established that DO saturation tends to be higher at lower water temperatures; colder water can hold more oxygen.</span>
+<span id="cb24-432"><a href="#cb24-432"></a>Interestingly, we see a positive relationship between the two variables, as well as saturation values above 100%, particularly in May and June.</span>
+<span id="cb24-433"><a href="#cb24-433"></a></span>
+<span id="cb24-434"><a href="#cb24-434"></a>Seeing saturation values above 100% may seem like a sensor error.</span>
+<span id="cb24-435"><a href="#cb24-435"></a>While some of these data points may be due to that, it may also be due to photosynthesis processes happening near the sensor’s location.</span>
+<span id="cb24-436"><a href="#cb24-436"></a>Photosynthesis, of which oxygen is a byproduct, can contribute to saturation levels above 100%, so it is plausible that photosynthesis may be the reason for these high saturation values.</span>
+<span id="cb24-437"><a href="#cb24-437"></a>This would especially make sense in the summer months, when plants are growing and photosynthesizing.</span>
+<span id="cb24-438"><a href="#cb24-438"></a></span>
+<span id="cb24-439"><a href="#cb24-439"></a>Next, to explore the relationship between water temperature and absolute DO, we created a additional scatterplot of absolute DO saturation vs water temperature, again colored by the first 6 months of the year.</span>
+<span id="cb24-440"><a href="#cb24-440"></a>The x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily dissolved oxygen, in milligrams/liter.</span>
+<span id="cb24-441"><a href="#cb24-441"></a></span>
+<span id="cb24-442"><a href="#cb24-442"></a><span class="in">```{r abs-DO}</span></span>
+<span id="cb24-443"><a href="#cb24-443"></a><span class="co"># mean daily ODO (mg/l) vs. mean daily water temp</span></span>
+<span id="cb24-444"><a href="#cb24-444"></a>weather_water <span class="sc">|&gt;</span> </span>
+<span id="cb24-445"><a href="#cb24-445"></a>  <span class="fu">filter</span>(month <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb24-446"><a href="#cb24-446"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> mean_odo_mg_l, <span class="at">x =</span> mean_water_temp_f)) <span class="sc">+</span></span>
+<span id="cb24-447"><a href="#cb24-447"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> month), <span class="at">alpha =</span> <span class="fl">0.75</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb24-448"><a href="#cb24-448"></a>  <span class="fu">scale_color_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb24-449"><a href="#cb24-449"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean Daily Water Temp (ºF)"</span>,</span>
+<span id="cb24-450"><a href="#cb24-450"></a>       <span class="at">y =</span> <span class="st">"Mean Daily DO (mg/l)"</span>,</span>
+<span id="cb24-451"><a href="#cb24-451"></a>       <span class="at">title =</span> <span class="st">"Absolute Dissolved Oxygen (DO) vs. Water Temp and Month"</span>,</span>
+<span id="cb24-452"><a href="#cb24-452"></a>       <span class="at">subtitle =</span> <span class="st">"Negative relationship supports notion of photosynthesis in spring, summer months"</span>) <span class="sc">+</span></span>
+<span id="cb24-453"><a href="#cb24-453"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb24-454"><a href="#cb24-454"></a>  <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-455"><a href="#cb24-455"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb24-456"><a href="#cb24-456"></a>      <span class="at">face =</span> <span class="st">"bold"</span>,</span>
+<span id="cb24-457"><a href="#cb24-457"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">5</span>)),</span>
+<span id="cb24-458"><a href="#cb24-458"></a>      <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-459"><a href="#cb24-459"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-460"><a href="#cb24-460"></a>      <span class="at">family =</span> <span class="st">"Outfit"</span>,</span>
+<span id="cb24-461"><a href="#cb24-461"></a>      <span class="at">size =</span> <span class="dv">11</span>,</span>
+<span id="cb24-462"><a href="#cb24-462"></a>      <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">17</span>)),</span>
+<span id="cb24-463"><a href="#cb24-463"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb24-464"><a href="#cb24-464"></a>      <span class="at">axis.title.x =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-465"><a href="#cb24-465"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb24-466"><a href="#cb24-466"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">12</span>)),</span>
+<span id="cb24-467"><a href="#cb24-467"></a>        <span class="at">axis.title.y =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-468"><a href="#cb24-468"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>,</span>
+<span id="cb24-469"><a href="#cb24-469"></a>        <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">10</span>)),</span>
+<span id="cb24-470"><a href="#cb24-470"></a>      <span class="at">axis.text =</span> <span class="fu">element_text</span>(</span>
+<span id="cb24-471"><a href="#cb24-471"></a>        <span class="at">family =</span> <span class="st">"Cabin"</span>)</span>
+<span id="cb24-472"><a href="#cb24-472"></a>      )</span>
+<span id="cb24-473"><a href="#cb24-473"></a></span>
+<span id="cb24-474"><a href="#cb24-474"></a><span class="co"># ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)</span></span>
+<span id="cb24-475"><a href="#cb24-475"></a><span class="in">```</span></span>
+<span id="cb24-476"><a href="#cb24-476"></a></span>
+<span id="cb24-477"><a href="#cb24-477"></a>As opposed to the previous plot, we see a negative relationship between water temperature and mean daily DO.</span>
+<span id="cb24-478"><a href="#cb24-478"></a>This aligns with our expectations.</span>
+<span id="cb24-479"><a href="#cb24-479"></a></span>
+<span id="cb24-480"><a href="#cb24-480"></a>This pattern also further supports that photosynthesis may have played a role in causing the positive relationship between water temperature and DO saturation see in the previous scatterplot.</span>
+<span id="cb24-481"><a href="#cb24-481"></a>Although the DO saturation is relatively higher in the summer months, the absolute DO values are relatively lower, suggesting that a third factor is causing the difference in trends.</span>
+<span id="cb24-482"><a href="#cb24-482"></a></span>
+<span id="cb24-483"><a href="#cb24-483"></a>***Conclusions/Big Picture***</span>
+<span id="cb24-484"><a href="#cb24-484"></a></span>
+<span id="cb24-485"><a href="#cb24-485"></a>We can see that all the variables we look at do appear to have relationships, some more significant than others.</span>
+<span id="cb24-486"><a href="#cb24-486"></a></span>
+<span id="cb24-487"><a href="#cb24-487"></a>***Limitations and Future Work***</span>
+<span id="cb24-488"><a href="#cb24-488"></a></span>
+<span id="cb24-489"><a href="#cb24-489"></a><span class="co">[</span><span class="ot">Limitations</span><span class="co">]</span>{.underline}</span>
+<span id="cb24-490"><a href="#cb24-490"></a></span>
+<span id="cb24-491"><a href="#cb24-491"></a><span class="ss">- </span>One year only of data (2013)</span>
+<span id="cb24-492"><a href="#cb24-492"></a></span>
+<span id="cb24-493"><a href="#cb24-493"></a><span class="ss">- </span>Weather data was from the Twin Cities location, not Ordway specifically</span>
+<span id="cb24-494"><a href="#cb24-494"></a></span>
+<span id="cb24-495"><a href="#cb24-495"></a><span class="ss">- </span>There were sensor gaps in our weather data in late summer and late fall</span>
+<span id="cb24-496"><a href="#cb24-496"></a></span>
+<span id="cb24-497"><a href="#cb24-497"></a><span class="co">[</span><span class="ot">Future Work</span><span class="co">]</span>{.underline}</span>
+<span id="cb24-498"><a href="#cb24-498"></a></span>
+<span id="cb24-499"><a href="#cb24-499"></a><span class="ss">- </span>Look into why various outliers occurred</span>
+<span id="cb24-500"><a href="#cb24-500"></a></span>
+<span id="cb24-501"><a href="#cb24-501"></a><span class="ss">- </span>Find data for additional years to look at temporal patterns</span>
+<span id="cb24-502"><a href="#cb24-502"></a></span>
+<span id="cb24-503"><a href="#cb24-503"></a><span class="fu">## Slide Presentation</span></span>
+<span id="cb24-504"><a href="#cb24-504"></a></span>
+<span id="cb24-505"><a href="#cb24-505"></a><span class="fu">## Video Explanation</span></span>
+<span id="cb24-506"><a href="#cb24-506"></a></span>
+<span id="cb24-507"><a href="#cb24-507"></a><span class="dt">&lt;</span><span class="kw">h2</span><span class="dt">&gt;</span>Weather &amp; Water at the Ordway<span class="dt">&lt;/</span><span class="kw">h2</span><span class="dt">&gt;</span></span>
+<span id="cb24-508"><a href="#cb24-508"></a></span>
+<span id="cb24-509"><a href="#cb24-509"></a><span class="dt">&lt;</span><span class="kw">video</span><span class="ot"> controls width</span><span class="op">=</span><span class="st">"100%"</span><span class="ot"> style</span><span class="op">=</span><span class="st">"max-width: 960px;"</span><span class="dt">&gt;</span></span>
+<span id="cb24-510"><a href="#cb24-510"></a></span>
+<span id="cb24-511"><a href="#cb24-511"></a><span class="dt">&lt;</span><span class="kw">source</span><span class="ot"> src</span><span class="op">=</span><span class="st">"videos/weather-water-ordway.mp4"</span><span class="ot"> type</span><span class="op">=</span><span class="st">"video/mp4"</span><span class="dt">&gt;</span></span>
+<span id="cb24-512"><a href="#cb24-512"></a></span>
+<span id="cb24-513"><a href="#cb24-513"></a>Your browser does not support this video.</span>
+<span id="cb24-514"><a href="#cb24-514"></a><span class="dt">&lt;/</span><span class="kw">video</span><span class="dt">&gt;</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
