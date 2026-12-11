@@ -76,9 +76,11 @@ dim(weather_water)
 ```{r}
 # prep showtext for adding Cabin font
 library(showtext)
+library(sysfonts)
 font_add_google("Cabin")
 font_add_google("Outfit")
 showtext_opts(dpi = 300)
+showtext_auto()
 ```
 
 ```{r}
@@ -87,20 +89,17 @@ weather_water |>
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
   ggplot(aes(y = mean_odo_sat_pct, x = mean_water_temp_f)) +
   geom_point(aes(color = month), alpha = 0.75, size = 2.5) +
-  scale_color_manual(values = c(Jan = "#3D5A80", Feb = "#52818D", Mar = "#81B29A",
-                                Apr = "#E9B44C", May = "#E59655", Jun = "#E07A5F")) +
+  scale_color_viridis_d() +
   labs(x = "Mean Daily Water Temp (ºF)",
        y = "Mean Daily DO Saturation (%)",
        title = "Dissolved Oxygen (DO) Saturation vs. Water Temp, Month",
-       subtitle = "Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis",
-       color = "Month") +
+       subtitle = "Unexpected positive relationship; higher saturation in later months is likely proxy for photosynthesis") +
   theme_minimal() +
   theme(plot.title = element_text(
       family = "Outfit",
       face = "bold",
       margin = margin(b = 5)),
-      legend.title = element_text(
-      family = "Cabin"),
+      legend.title = element_blank(),
       plot.subtitle = element_text(
       family = "Outfit",
       margin = margin(b = 15)),
@@ -124,20 +123,17 @@ weather_water |>
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
   ggplot(aes(y = mean_odo_mg_l, x = mean_water_temp_f)) +
   geom_point(aes(color = month), alpha = 0.75, size = 2.5) +
-  scale_color_manual(values = c(Jan = "#3D5A80", Feb = "#52818D", Mar = "#81B29A",
-                                Apr = "#E9B44C", May = "#E59655", Jun = "#E07A5F")) +
+  scale_color_viridis_d() +
   labs(x = "Mean Daily Water Temp (ºF)",
        y = "Mean Daily DO (mg/l)",
        title = "Absolute Dissolved Oxygen (DO) vs. Water Temp and Month",
-       subtitle = "Negative relationship supports notion of photosynthesis in spring, summer months",
-       color = "Month") +
+       subtitle = "Negative relationship supports notion of photosynthesis in spring, summer months") +
   theme_minimal() +
   theme(plot.title = element_text(
       family = "Outfit",
       face = "bold",
       margin = margin(b = 5)),
-      legend.title = element_text(
-      family = "Cabin"),
+      legend.title = element_blank(),
       plot.subtitle = element_text(
       family = "Outfit",
       size = 11,
@@ -153,5 +149,5 @@ weather_water |>
         family = "Cabin")
       )
 
-ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)
+# ggsave("../figures/DO_abs_scatter.png", width = 8.5, height = 4.5, dpi = 300)
 ```
