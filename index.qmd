@@ -300,8 +300,8 @@ First, the weather and water datasets were joined, aggregated to daily averages,
 
 ```{r}
 # load in datasets
-weather <- read_csv("../data/processed/weather1.csv")
-water <- read_csv("../data/processed/ordway_2013_water.csv")
+weather <- read_csv("data/processed/weather1.csv")
+water <- read_csv("data/processed/ordway_2013_water.csv")
 
 # rename temp_f to water_temp_f
 water <- water |> 
