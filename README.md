@@ -15,4 +15,15 @@ The Cleaned Data can be found in the ordway.csv file and the weather.csv in the 
 
 See full report in "index.qmd" 
 
-![Ordway Field Station at Macalester College](photos/330px-Ordway_Field_Station_(Macalester_College)_(31818826678).jpg)
+<table>
+  <tr>
+    <td align="center">
+      <img src="photos/330px-Ordway_Field_Station_(Macalester_College)_(31818826678).jpg"
+           width="300">
+    </td>
+    <td align="center">
+      <img src="photos/MNweather.png"
+           width="300">
+    </td>
+  </tr>
+</table>
