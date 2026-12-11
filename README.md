@@ -12,3 +12,5 @@ To run this report the necessary packages are:
 - sysfonts
 
 The Cleaned Data can be found in the ordway.csv file and the weather.csv in the data/Processed folder.
+
+See full report in "index.qmd" 
