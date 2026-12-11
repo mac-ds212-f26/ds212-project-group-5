@@ -10,13 +10,13 @@ execute:
   error: false
 ---
 
-***Motivation***
+## ***Motivation***
 
 As college students in Minnesota, we are experiencing first hand the impacts of climate change.
 This year has already broken records in the latest first snowfall, and there have been insanely warm temperatures this fall.
 This brings us to our interest in the connections between weather and water quality in Minnesota, specifically looking at the Ordway Field Station, an area special to many in the Macalester community.
 
-***Research Questions***
+## ***Research Questions***
 
 Our research questions for this project are the following:
 
@@ -26,12 +26,12 @@ Our research questions for this project are the following:
 
 - How does water level in the Mississippi River differ from that in River Lake?
 
-***Background***
+## ***Background***
 
 Firstly, we need our audience to understand our study area.
 River Lake is not necessarily a lake or a river by definition, instead it is more of an inlet alongside the Mississippi River that is on the Ordway property.
 
-<img src="&apos;RiverLakeMap.png&apos;" height="500px"/>
+
 
 Next, we need to explain the variables that we will be using.
 
@@ -51,7 +51,7 @@ The following variables will be used in our research:
 - Average Temp → The daily average temperature of the air (Fahrenheit).
 - Precip In → The amount of precipitation (Inches).
 
-***Data Collection***
+## ***Data Collection***
 
 Data was collected from two datasets.
 The first was a 2013 dataset from the Ordway Field Station, taken by sensors that are placed at River Lake.
@@ -68,7 +68,7 @@ Additionally, the water dataset was cleaned so that there was only one reading f
 After each dataset was individually cleaned, the two were merged together for analysis.
 In merging, the date and time variable had to be adjusted as they were classified as two separate types prior.
 
-***Data Insights***
+## ***Data Insights***
 
 The follow packages were used to complete analysis:
 
@@ -94,7 +94,7 @@ water <- read.csv("data/processed/ordway_2013_water.csv")
 weather <- read.csv("data/processed/weather1.csv")
 ```
 
-[How does air temperature relate to water temperature?]{.underline}
+### [How does air temperature relate to water temperature?]{.underline}
 
 ```{r}
 water <- water |> 
@@ -207,7 +207,7 @@ That matters for our big question because water temperature affects things like 
 
 Next, we will explore our second sub-question.
 
-[How does rainfall impact water turbidity?]{.underline}
+### [How does rainfall impact water turbidity?]{.underline}
 
 The data for this section was cleaned in the following order:
 
@@ -333,7 +333,7 @@ weather_water_turb %>%
 We can see that in the summer there were a few days with much higher precipitation and much higher turbidity, causing a positive relationship.
 Spring appears to have a slightly negative relationship, which would be interesting to explore, however the points all tend to be very clustered.
 
-[What is the relationship between water temperature and dissolved oxygen variables in River Lake?]{.underline}
+### [What is the relationship between water temperature and dissolved oxygen variables in River Lake?]{.underline}
 
 First, the weather and water datasets were joined, aggregated to daily averages, and subsetted to the first six months of the year.
 Dissolved oxygen data is sparse for the second half of the year, so we decided to focus on the first six months since they had complete data.
@@ -456,11 +456,11 @@ This aligns with our expectations.
 This pattern also further supports that photosynthesis may have played a role in causing the positive relationship between water temperature and DO saturation see in the previous scatterplot.
 Although the DO saturation is relatively higher in the summer months, the absolute DO values are relatively lower, suggesting that a third factor is causing the difference in trends.
 
-***Conclusions/Big Picture***
+## ***Conclusions/Big Picture***
 
 We can see that all the variables we look at do appear to have relationships, some more significant than others.
 
-***Limitations and Future Work***
+## ***Limitations and Future Work***
 
 [Limitations]{.underline}
 
@@ -478,13 +478,14 @@ We can see that all the variables we look at do appear to have relationships, so
 
 ## Slide Presentation
 
+<iframe src="https://docs.google.com/presentation/d/e/2PACX-1vS3ZlK9gGLZZCMcglCbP4yDZd6drtVw_1AxJ5-qnEjVI5mwcKu5mrtP9lxOQ7bbKrphvKPuRlJlHx2Y/pubembed?start=false&loop=false&delayms=3000" frameborder="0" width="480" height="299" allowfullscreen="true"></iframe>
+
 ## Video Explanation
 
-<h2>Weather & Water at the Ordway</h2>
-
-<video controls width="100%" style="max-width: 960px;">
-
-<source src="videos/weather-water-ordway.mp4" type="video/mp4">
-
-Your browser does not support this video.
-</video>
+<iframe
+  src="https://drive.google.com/file/d/1KBhzRVNj0qoqAB3_9b6FRkXYMtymf9Sa/preview"
+  width="100%"
+  height="500"
+  allow="autoplay"
+  allowfullscreen>
+</iframe>
