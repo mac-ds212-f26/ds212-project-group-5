@@ -68,9 +68,6 @@ book:
   appendices:
   - appx/proposal.qmd
   - appx/case-study.qmd
-  - wa/wa-eliza.qmd
-  - wa/wa-shaylee.qmd
-  - wa/wa-sophia.qmd
 
 
 
