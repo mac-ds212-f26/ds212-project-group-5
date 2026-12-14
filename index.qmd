@@ -4,11 +4,9 @@ editor:
   markdown: 
     wrap: sentence
 execute:
-  cache: true
   echo: true
   warning: false
   error: false
-  
 ---
 
 ## ***Motivation***
@@ -145,7 +143,7 @@ There were 295 days with recorded water temperatures in 2013.
 These are the observations we can use for our analysis.
 
 ```{r water-temp-air-temp}
-#| fig.showtext: true
+#| fig-showtext: true
 #| fig-width: 13
 #| fig-height: 6
 temps |>
@@ -185,6 +183,7 @@ That's because water holds onto heat, so it doesn't react to every warm or cold 
 The gaps in the blue line are days when we're missing water data.
 
 ```{r water-temp-air-temp-season}
+#| fig-showtext: true
 ggplot(temps, aes(x = air_temp, y = water_temp)) +
   geom_point(aes(color = season), size = 2.3, alpha = 0.85, na.rm = TRUE) +
   geom_smooth(method = "loess", se = FALSE, color = "black", na.rm = TRUE) +
@@ -245,6 +244,7 @@ weather_water_turb <- inner_join(weather_eliza, water_eliza, by = "Date")
 First a plot was created to explore the general relationship between rainfall and turbidity.
 
 ```{r precip-turb}
+#| fig-showtext: true
 weather_water_turb %>%
   
   filter(precip_in != 0) %>%
@@ -272,6 +272,7 @@ Next, a boxplot was created to help determine more clear conclusions.
 Precipitation was split into 4 classes and then compared to turbidity.
 
 ```{r precip-turb-boxplots}
+#| fig-showtext: true
 weather_water_turb %>%
   
   filter(!is.na(precip_in), !is.na(turb_ntu)) %>%
@@ -310,6 +311,7 @@ We can see that while all four categories have broad ranges, as the rain increas
 Finally, a scatter plot was recreated to explore the impact that seasons have on the relationship between precipitation and turbidity.
 
 ```{r precip-turb-seasons}
+#| fig-showtext: true
 weather_water_turb %>%
   
   mutate(season = factor(case_when(
@@ -383,6 +385,7 @@ Then, to explore the relationship between water temperature and dissolved oxygen
 On the scatterplot, the x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily DO saturation, in percentage.
 
 ```{r DO-sat}
+#| fig-showtext: true
 # mean daily ODO saturation vs. mean daily water temp
 weather_water_DO |> 
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
@@ -429,6 +432,7 @@ Next, to explore the relationship between water temperature and absolute DO, we 
 The x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mean daily dissolved oxygen, in milligrams/liter.
 
 ```{r abs-DO}
+#| fig-showtext: true
 # mean daily ODO (mg/l) vs. mean daily water temp
 weather_water_DO |> 
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
