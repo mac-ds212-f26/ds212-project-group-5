@@ -4,7 +4,7 @@ editor:
   markdown: 
     wrap: sentence
 execute:
-  echo: true
+  echo: false
   warning: false
   error: false
 ---
@@ -13,7 +13,7 @@ execute:
 
 As college students in Minnesota, we are experiencing first hand the impacts of climate change.
 This year has already broken records in the latest first snowfall, and there have been insanely warm temperatures this fall.
-This brings us to our interest in the connections between weather and water quality in Minnesota, specifically looking at the Ordway Field Station, an area special to many in the Macalester community.
+This brings us to our interest in the connections between weather and water quality in Minnesota, specifically looking at the [Ordway Field Station](https://www.macalester.edu/ordway/), an area special to many in the Macalester community.
 
 ## ***Research Questions***
 
@@ -71,10 +71,12 @@ In merging, the date and time variable had to be adjusted as they were classifie
 
 ## ***Data Insights***
 
-The follow R packages were used to complete analysis:
+The follow R packages were used to complete our analysis:
 
 - tidyverse
-- tubridate
+- lubridate
+
+Additional packages were used to style the graphs and website:
 - showtext
 - sysfonts
 - ggtext
@@ -118,6 +120,8 @@ water_daily <- water_shaylee |>
 ```
 
 ```{r temps}
+#| output: false
+
 temps <- weather |>
   mutate(date = ymd(Date)) |>
   select(date, air_temp = average_temp) |>
@@ -354,6 +358,8 @@ Dissolved oxygen data is sparse for the second half of the year, so we decided t
 This allows us to see a more complete picture of any patterns or trends.
 
 ```{r sophia-cleaning}
+#| output: false
+#| 
 # rename temp_f to water_temp_f
 water_sophia <- water |> 
   rename(water_temp_f = temp_f)
