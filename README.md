@@ -18,10 +18,12 @@ Then, under the Packages pane, click Restore in order to install any missing pac
 
 The landing page should appear similar to the screenshot below:
 \
+\
 ![screenshot of landing page](/photos/landing_page.png)
 
 ## Data Sources
 The Ordway Field Station data was accessed via Macalester College's Digital Commons, which can be found (at this link.)[https://digitalcommons.macalester.edu/ordweatherdata/].
+\
 \
 The Minnesota Department of Natural Resources data was accessed through the DNR's data website, which can be found (at this link.)[https://www.dnr.state.mn.us/climate/historical/daily-data.html?sid=mspthr&sname=Minneapolis/St%20Paul%20Threaded%20Record&sdate=2010-01-01&edate=2019-12-31]
 
