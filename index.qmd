@@ -8,6 +8,7 @@ execute:
   echo: true
   warning: false
   error: false
+  
 ---
 
 ## ***Motivation***
@@ -72,7 +73,14 @@ In merging, the date and time variable had to be adjusted as they were classifie
 
 ## ***Data Insights***
 
-The follow packages were used to complete analysis:
+The follow R packages were used to complete analysis:
+
+- tidyverse
+- tubridate
+- showtext
+- sysfonts
+- ggtext
+- gt
 
 ```{r}
 library(tidyverse)
@@ -80,36 +88,38 @@ library(dplyr)
 library(lubridate)
 library(showtext)
 library(sysfonts)
+library(ggtext)
+library(gt)
+library(downlit)
+library(xml2)
 
+# set up fonts for graphs
 font_add_google("Cabin")
 font_add_google("Outfit")
 showtext_auto()
-
-library(ggtext)
-library(gt)
 ```
 
-The data was loaded in as the following:
-
-```{r}
+```{r read-datasets}
 water <- read.csv("data/processed/ordway_2013_water.csv")
 weather <- read.csv("data/processed/weather1.csv")
 ```
 
+```{r water-shaylee}
+water_shaylee <- water |> 
+  mutate(date_time = mdy_hm(date_time))
+```
+
 ### [How does air temperature relate to water temperature?]{.underline}
 
-```{r}
-water <- water |> 
-  mutate(date_time = mdy_hm(date_time))
-
-water_daily <- water |>
+```{r water-daily}
+water_daily <- water_shaylee |>
   mutate(date = as_date(date_time)) |>
   group_by(date) |>
   summarize(water_temp = mean(temp_f, na.rm = TRUE)) |>
   mutate(water_temp = ifelse(is.nan(water_temp), NA, water_temp))
 ```
 
-```{r}
+```{r temps}
 temps <- weather |>
   mutate(date = ymd(Date)) |>
   select(date, air_temp = average_temp) |>
@@ -134,7 +144,7 @@ We also grouped each observation into a season (Winter, Spring, Summer, or Fall)
 There were 295 days with recorded water temperatures in 2013.
 These are the observations we can use for our analysis.
 
-```{r}
+```{r water-temp-air-temp}
 #| fig.showtext: true
 #| fig-width: 13
 #| fig-height: 6
@@ -174,7 +184,7 @@ That's because water holds onto heat, so it doesn't react to every warm or cold 
 
 The gaps in the blue line are days when we're missing water data.
 
-```{r}
+```{r water-temp-air-temp-season}
 ggplot(temps, aes(x = air_temp, y = water_temp)) +
   geom_point(aes(color = season), size = 2.3, alpha = 0.85, na.rm = TRUE) +
   geom_smooth(method = "loess", se = FALSE, color = "black", na.rm = TRUE) +
@@ -189,7 +199,7 @@ ggplot(temps, aes(x = air_temp, y = water_temp)) +
   theme_minimal(base_size = 14) +
   theme(plot.caption = element_text(size = 8, color = "grey60", hjust = 1))
 
-ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
+# ggsave("visual2_scatter.png", width = 8.5, height = 6.5, dpi = 300)
 ```
 
 My second graph compares the two directly.
@@ -215,9 +225,9 @@ The data for this section was cleaned in the following order:
 
 Merge all data in the water dataset from the same days to only have one entry for each variable.
 
-```{r}
-water <- water %>%
-  mutate(Date = as_date(ymd_hms(date_time))) %>%
+```{r water-eliza}
+water_eliza <- water %>%
+  mutate(Date = mdy_hm(date_time)) %>%
   group_by(Date) %>%
   summarize(across(where(is.numeric), \(x) mean(x, na.rm = TRUE)),
             .groups = "drop")
@@ -225,16 +235,16 @@ water <- water %>%
 
 Merge the datsets together.
 
-```{r}
-weather <- weather %>%
+```{r weather-eliza}
+weather_eliza <- weather %>%
   mutate(Date = as.Date(Date))
 
-weather_water_turb <- inner_join(weather, water, by = "Date")
+weather_water_turb <- inner_join(weather_eliza, water_eliza, by = "Date")
 ```
 
 First a plot was created to explore the general relationship between rainfall and turbidity.
 
-```{r}
+```{r precip-turb}
 weather_water_turb %>%
   
   filter(precip_in != 0) %>%
@@ -261,7 +271,7 @@ Additionally it was seen that there were 3 outliers.
 Next, a boxplot was created to help determine more clear conclusions.
 Precipitation was split into 4 classes and then compared to turbidity.
 
-```{r}
+```{r precip-turb-boxplots}
 weather_water_turb %>%
   
   filter(!is.na(precip_in), !is.na(turb_ntu)) %>%
@@ -299,7 +309,7 @@ We can see that while all four categories have broad ranges, as the rain increas
 
 Finally, a scatter plot was recreated to explore the impact that seasons have on the relationship between precipitation and turbidity.
 
-```{r}
+```{r precip-turb-seasons}
 weather_water_turb %>%
   
   mutate(season = factor(case_when(
@@ -341,32 +351,32 @@ First, the weather and water datasets were joined, aggregated to daily averages,
 Dissolved oxygen data is sparse for the second half of the year, so we decided to focus on the first six months since they had complete data.
 This allows us to see a more complete picture of any patterns or trends.
 
-```{r}
-# load in datasets
-weather <- read_csv("data/processed/weather1.csv")
-water <- read_csv("data/processed/ordway_2013_water.csv")
-
+```{r sophia-cleaning}
 # rename temp_f to water_temp_f
-water <- water |> 
+water_sophia <- water |> 
   rename(water_temp_f = temp_f)
 
 # aggregate water data to daily averages; keep relevant variables
-water_PM5 <- water |> 
-  mutate(date = as_date(date_time)) |> 
+water_sophia <- water_sophia |> 
+  mutate(date = date(mdy_hm(date_time))) |> 
   select(-date_time) |> 
   group_by(date) |> 
   summarize(across(.cols = water_temp_f:level_m, \(x) mean(x, na.rm = TRUE), .names = "mean_{.col}"))
 
 # check dimensions
-dim(water_PM5)
+dim(water_sophia)
+
+# make Date a date object in weather dataset
+weather_sophia <- weather |> 
+  mutate(Date = as_date(Date))
 
 # join datasets by date
-weather_water <- water_PM5 |> 
-  inner_join(weather, by = join_by("date" == "Date")) |> 
+weather_water_DO <- water_sophia |> 
+  inner_join(weather_sophia, by = join_by("date" == "Date")) |> 
   mutate(month = month(date, label = TRUE))
 
 # check dimensions once joined
-dim(weather_water)
+dim(weather_water_DO)
 ```
 
 Then, to explore the relationship between water temperature and dissolved oxygen saturation, we created a scatterplot of dissolved oxygen (DO) saturation vs water temperature, colored by the first 6 months of the year.
@@ -374,7 +384,7 @@ On the scatterplot, the x-axis is mean daily water temp in degrees Fahrenheit, a
 
 ```{r DO-sat}
 # mean daily ODO saturation vs. mean daily water temp
-weather_water |> 
+weather_water_DO |> 
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
   ggplot(aes(y = mean_odo_sat_pct, x = mean_water_temp_f)) +
   geom_point(aes(color = month), alpha = 0.75, size = 2.5) +
@@ -419,7 +429,7 @@ The x-axis is mean daily water temp in degrees Fahrenheit, and the y-axis is mea
 
 ```{r abs-DO}
 # mean daily ODO (mg/l) vs. mean daily water temp
-weather_water |> 
+weather_water_DO |> 
   filter(month %in% c("Jan", "Feb", "Mar", "Apr", "May", "Jun")) |> 
   ggplot(aes(y = mean_odo_mg_l, x = mean_water_temp_f)) +
   geom_point(aes(color = month), alpha = 0.75, size = 2.5) +
