@@ -401,7 +401,8 @@ weather_water_DO |>
       legend.title = element_blank(),
       plot.subtitle = element_text(
       family = "Outfit",
-      margin = margin(b = 15)),
+      margin = margin(b = 15),
+      size = 10),
       panel.grid.minor = element_blank(),
       axis.title.x = element_text(
         family = "Cabin",
