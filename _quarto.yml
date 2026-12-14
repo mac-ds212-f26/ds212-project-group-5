@@ -46,8 +46,8 @@ book:
 
   sidebar:
     title: "Ordway Explorers"
-    logo: assets/sidebar-logo.png
-    logo-alt: "Random negative space illustration"
+    logo: photos/ordway_sign.jpg
+    logo-alt: "Close-up photograph of Ordway sign"
     collapse-level: 2
     style: "docked"
     pinned: true
