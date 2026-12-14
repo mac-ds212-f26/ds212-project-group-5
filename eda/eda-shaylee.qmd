@@ -1,5 +1,5 @@
 ---
-title: "Shaylee O'Grady"
+title: "Shaylee O"
 execute:
   eval: false
 ---
