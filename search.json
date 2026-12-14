@@ -54,7 +54,7 @@
     "href": "index.html#conclusionsbig-picture",
     "title": "Weathering the Waters: Exploring the Relationship Between Weather and Water Quality in Minnesota",
     "section": "Conclusions/Big Picture",
-    "text": "Conclusions/Big Picture\nWe can see that all the variables we look at do appear to have relationships, some more significant than others.",
+    "text": "Conclusions/Big Picture\nAcross all three questions, we found that weather and water conditions at River Lake are connected, though some relationships were much stronger than others.\nAir temperature had the clearest link: water temperature closely followed air temperature (correlation of 0.92), but it changed more smoothly, lagged a few days behind, and stayed near freezing in winter when ice covered the lake. Rainfall had a weaker effect on turbidity. Heavier rain days tended to have cloudier water, especially in summer, but the pattern varied a lot from day to day. For dissolved oxygen, colder water held more oxygen, as expected, while saturation rose above 100% in late spring. That suggests plant growth and photosynthesis also play a role.\nTogether, these results show that weather affects water quality both directly, through temperature, and indirectly, through processes like runoff and plant growth. As Minnesota sees record-breaking warm falls and later first snowfalls, these connections matter for the ecosystems and people that depend on lakes and rivers. Our analysis covers only one year, but it suggests that weather and water at Ordway are worth monitoring together over time.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Ordway Weather</span>"
     ]
