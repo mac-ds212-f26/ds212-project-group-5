@@ -1,19 +1,23 @@
 # Weathering the Waters: Exploring the Relationship Between Weather and Water Quality in Minnesota
 
-To run this report the necessary packages are:
+This repository contains code for Weathering the Waters: Exploring the Relationship Between Weather and Water Quality in Minnesota, a data science story created by Shaylee O'Grady, Eliza Palmer, and Sophia Spisak for Macalester College's STAT 212: Intermediate Data Science course. The website/story is published using the Quarto book format.
+The data story can be found at the landing page of the website: https://mac-ds212-f26.github.io/ds212-project-group-5/
 
-- ggplot2
-
-- readr
-
+## Required Software and R Packages
+R (version 4.6.1) and RStudio (version 2026.08.2+200) must be installed to version the code in this repository. Necessary R packages include the following:
 - tidyverse
-- showtext
 - janitor
+- showtext
 - sysfonts
+- downlit
+- xml2
 
-The Cleaned Data can be found in the ordway.csv file and the weather.csv in the data/Processed folder.
+## Running the Code in this Repository
+To run this project locally, clone the repository by clicking the green code button at the top of the page. Find the project.Rproj file and open it up in RStudio.
+Then, under the Packages pane, click Restore in order to install any missing packages.
 
-See full report in "index.qmd" 
+The landing page should appear similar to the screenshot below:
+![screenshot of landing page](/photos/landing_page.png)
 
 <table>
   <tr>
