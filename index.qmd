@@ -13,11 +13,11 @@ execute:
 
 As college students in Minnesota, we are experiencing first hand the impacts of climate change.
 This year has already broken records in the latest first snowfall, and there have been insanely warm temperatures this fall.
-This brings us to our interest in the connections between weather and water quality in Minnesota, specifically looking at the [Ordway Field Station](https://www.macalester.edu/ordway/), an area special to many in the Macalester community.
+This brings us to our interest in the connections between weather and water quality in Minnesota, specifically looking at the [Ordway Field Station](https://www.macalester.edu/ordway/), an area special to many in the Macalester community. The Ordway Field Station is frequently used by a variety of deparments and students, ranging from Biology to Geography. The Ordway Field Station is situated along the Mississippi River in Eagan, Minnesota.
 
 ## ***Research Questions***
 
-Our research questions for this project are the following:
+To understand how various weather and water quality variables are related, we broke our project into multiple research questions, each focusing on a few specific variables:
 
 - How does air temperature relate to water temperature?
 
@@ -33,24 +33,6 @@ River Lake is not necessarily a lake or a river by definition, instead it is mor
 <img src="photos/RiverLakeMap.png"
      alt="River and Lake Map"
      width="500">
-
-Next, we need to explain the variables that we will be using.
-
-The following variables will be used in our research:
-
-[From the Ordway Weather and Water dataset]{.underline}
-
-- Temp F → The temperature of the water in River Lake (Fahrenheit).
-
-- Turb+ NTU+ → The average turbidity, or clarity of water.
-  Turbidity measures how much light is being scattered/blocked as it is moving through the water (NTU).
-
-- ODOSat% → The optical dissolved oxygen saturation in the water (%).
-
-[From the Twin Cities, Minnesota DNR dataset]{.underline}
-
-- Average Temp → The daily average temperature of the air (Fahrenheit).
-- Precip In → The amount of precipitation (Inches).
 
 ## ***Data Collection***
 
@@ -68,6 +50,25 @@ Additionally, the water dataset was cleaned so that there was only one reading f
 
 After each dataset was individually cleaned, the two were merged together for analysis.
 In merging, the date and time variable had to be adjusted as they were classified as two separate types prior.
+Each subquestion may include further data processing. Choose the "code" view on this website to see specifically how the data was cleaned.
+
+## ***Data Variables***
+
+The following variables are used in our research:
+
+[From the Ordway Weather and Water dataset]{.underline}
+
+- Water temperature: the temperature of the water in River Lake (in degrees Fahrenheit).
+
+- Turbidity: The average turbidity, or clarity of water.
+  Turbidity measures how much light is being scattered/blocked as it is moving through the water (measured in NTU, or nephelometric turbidity units). Suspended particulate matter in the water causes turbidity. The higher the value of turbidity, the murkier the water.
+
+- Optical dissolved oxygen (absolute and saturation): the optical dissolved oxygen in the water. The sensor measures both saturation (a percentage) and the absolute level of optical dissolved oxygen (in mg/l).
+
+[From the Twin Cities, Minnesota DNR dataset]{.underline}
+
+- Air temperature: minimum and maximum daily air temperature (in degrees Fahrenheit). In our data cleaning, we created an average daily air temperature variable by calculating the average of these two values.
+- Precipitation: the amount of non-snow precipitation (in inches).
 
 ## ***Data Insights***
 
@@ -77,6 +78,7 @@ The follow R packages were used to complete our analysis:
 - lubridate
 
 Additional packages were used to style the graphs and website:
+
 - showtext
 - sysfonts
 - ggtext
@@ -487,17 +489,17 @@ We can see that all the variables we look at do appear to have relationships, so
 
 [Limitations]{.underline}
 
-- One year only of data (2013)
+- Because we wanted to focus on relationships between specific variables, we decided to use only one year of data (2013). While this allowed us to explore these relationships in-depth, we were not able to see any longer-term patterns.
 
-- Weather data was from the Twin Cities location, not Ordway specifically
+- Our weather data is from a measurement point in the Twin Cities, not the Ordway Field Station. Although the two places are spatially close, the Ordway Field Station may be far enough removed from the city core that it does not experience the urban heat island effect. It is possible that the temperatures in the weather dataset are slightly higher than the true corresponding temperatures at the Ordway Field Station.
 
-- There were sensor gaps in our weather data in late summer and late fall
+- There were sensor gaps in our weather data in late summer and late fall. This limited our understanding of the weather/water quality relationships across the year, and there may be patterns that we are not able to see due to this lack of data.
 
 [Future Work]{.underline}
 
-- Look into why various outliers occurred
+- Explore why various outliers occured: for example, there are several high outliers in the summer turbidity graph. We may consider exploring if there were severe flooding events around the dates of those outliers.
 
-- Find data for additional years to look at temporal patterns
+- Find data for additional years to look at temporal patterns: increasing the temporal span of our data can provide insight into longer term trends and the long-term health of River Lake. Macalester College has daily data for the Ordway Field Station beginning in 2009.
 
 ## Slide Presentation
 
